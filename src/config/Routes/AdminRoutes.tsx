@@ -4,6 +4,7 @@ import { type RouteObject } from 'react-router-dom';
 import AdminLayout from '@/components/layouts/AdminLayout';
 
 import DashboardPage from '@/domain/admin-portal/dashboard/page/DashboardPage';
+import EmployeePage from '@/domain/admin-portal/employees/page/EmployeePage';
 import DepartmentPage from '@/domain/admin-portal/department/page/DepartmentPage';
 import AdminAttendancePage from '@/domain/admin-portal/attendance/page/AttendancePage';
 import ProtectedRoutes from './ProtectedRoutes.tsx';
@@ -21,6 +22,10 @@ const AdminRoutes: RouteObject[] = [
                     {
                         path: 'dashboard',
                         element: <DashboardPage />
+                    },
+                    {
+                        path: 'employees',
+                        element: <EmployeePage />
                     },
                     {
                         path: 'departments',

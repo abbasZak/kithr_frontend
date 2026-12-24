@@ -152,7 +152,7 @@ const LoginPage = () => {
           <p className="text-sm text-slate-500">
             New to KithHR?{' '}
             <a
-              href="/register"
+              href="/registration"
               className="font-semibold text-[#0F9D6B] underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D6B]/40"
             >
               Create an account
