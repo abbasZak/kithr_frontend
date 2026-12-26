@@ -1,13 +1,7 @@
 
-import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import axios from 'axios';
 import type { Department } from '@/config/globalTypes/KithrType';
-import {
-  createDepartment,
-  searchEmployees,
-  type EmployeeOption,
-} from '../service/departmentService';
+import { useDepartmentForm } from '../hooks/useDepartmentForm';
 
 interface DepartmentModalProps {
   onClose: () => void;
@@ -18,82 +12,25 @@ function DepartmentModal({
   onClose,
   onAddDepartment,
 }: DepartmentModalProps) {
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<Department['status']>('Active');
-  const [managerSearch, setManagerSearch] = useState('');
-  const [selectedManager, setSelectedManager] = useState<EmployeeOption | null>(null);
-  const [managerOptions, setManagerOptions] = useState<EmployeeOption[]>([]);
-  const [isSearchingManagers, setIsSearchingManagers] = useState(false);
-  const [managerSearchError, setManagerSearchError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-
-  useEffect(() => {
-    const query = managerSearch.trim();
-    if (selectedManager || query.length < 2) {
-      return;
-    }
-
-    let active = true;
-    const timeoutId = window.setTimeout(() => {
-      setManagerSearchError('');
-
-      searchEmployees(query)
-        .then((employees) => {
-          if (active) {
-            setManagerOptions(employees);
-          }
-        })
-        .catch(() => {
-          if (active) {
-            setManagerSearchError('Unable to search employees. Please try again.');
-          }
-        })
-        .finally(() => {
-          if (active) {
-            setIsSearchingManagers(false);
-          }
-        });
-    }, 250);
-
-    return () => {
-      active = false;
-      window.clearTimeout(timeoutId);
-    };
-  }, [managerSearch, selectedManager]);
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    try {
-      const created = await createDepartment({
-        name: name.trim(),
-        description: description.trim(),
-        status,
-        manager_id: selectedManager?.id ?? null,
-      });
-
-      onAddDepartment({
-        ...created,
-        manager: selectedManager?.name ?? 'Not assigned',
-        manager_id: selectedManager?.id ?? null,
-        employees: 0,
-      });
-      onClose();
-    } catch (error) {
-      const message = axios.isAxiosError<{ message?: string }>(error)
-        ? error.response?.data?.message ?? 'Unable to create department.'
-        : error instanceof Error
-          ? error.message
-          : 'Unable to create department.';
-      setSubmitError(message);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const {
+    name,
+    setName,
+    description,
+    setDescription,
+    status,
+    setStatus,
+    managerSearch,
+    selectedManager,
+    managerOptions,
+    isSearchingManagers,
+    managerSearchError,
+    isSubmitting,
+    submitError,
+    handleManagerSearch,
+    selectManager,
+    clearManager,
+    handleSubmit,
+  } = useDepartmentForm({ onClose, onAddDepartment });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -182,12 +119,7 @@ function DepartmentModal({
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedManager(null);
-                    setManagerSearch('');
-                    setManagerOptions([]);
-                    setIsSearchingManagers(false);
-                  }}
+                  onClick={clearManager}
                   className="text-sm font-medium text-[#0D9488] hover:underline"
                 >
                   Change
@@ -200,15 +132,7 @@ function DepartmentModal({
                   type="search"
                   autoComplete="off"
                   value={managerSearch}
-                  onChange={(event) => {
-                    const query = event.target.value;
-                    setManagerSearch(query);
-                    setSelectedManager(null);
-                    setManagerOptions([]);
-                    setIsSearchingManagers(query.trim().length >= 2);
-                    setManagerSearchError('');
-                    setSubmitError('');
-                  }}
+                  onChange={(event) => handleManagerSearch(event.target.value)}
                   placeholder="Search employees by name or email"
                   className="w-full rounded-lg border border-[#E2E8F0] px-4 py-3 text-sm outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10"
                 />
@@ -233,13 +157,7 @@ function DepartmentModal({
                             type="button"
                             role="option"
                             aria-selected={false}
-                            onClick={() => {
-                              setSelectedManager(employee);
-                              setManagerSearch('');
-                              setManagerOptions([]);
-                              setIsSearchingManagers(false);
-                              setSubmitError('');
-                            }}
+                            onClick={() => selectManager(employee)}
                             className="w-full border-b border-[#E2E8F0] px-4 py-3 text-left last:border-0 hover:bg-[#F8FAFC]"
                           >
                             <span className="block text-sm font-medium text-[#142D4E]">

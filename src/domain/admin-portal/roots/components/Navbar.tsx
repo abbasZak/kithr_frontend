@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Search,
   Bell,
@@ -6,14 +5,10 @@ import {
   ChevronDown,
   LogOut,
 } from 'lucide-react';
+import { useNavbar } from '../hooks/useNavbar.ts';
 
 function Navbar() {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  const handleLogout = () => {
-    // Add logout functionality here later
-    console.log('Logout clicked');
-  };
+  const { isDropdownOpen, setIsDropdownOpen, handleLogout } = useNavbar();
 
   return (
     <nav className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-4 lg:px-8">

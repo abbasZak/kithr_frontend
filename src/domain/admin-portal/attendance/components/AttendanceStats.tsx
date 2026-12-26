@@ -58,19 +58,19 @@ function AttendanceStatCard({
 
 function AttendanceStats({ stats, isLoading = false }: AttendanceStatsProps) {
   const formatCount = (val?: number) => {
-    if (isLoading) return '—';
-    return val ?? 0;
+    if (isLoading || val === undefined) return '—';
+    return val;
   };
 
   const attendanceDescription =
     stats?.attendance_rate !== undefined
       ? `${stats.attendance_rate.toFixed(1)}% attendance rate`
-      : '87.1% attendance rate';
+      : 'Attendance rate unavailable';
 
   const absentDescription =
     stats?.absent_rate !== undefined
       ? `${stats.absent_rate.toFixed(1)}% of employees`
-      : '12.9% of employees';
+      : 'Absence rate unavailable';
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">

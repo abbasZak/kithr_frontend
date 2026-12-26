@@ -1,7 +1,25 @@
 
 import { Search, CalendarDays, Filter } from 'lucide-react';
 
-export function AttendanceFilters() {
+interface AttendanceFiltersProps {
+  search: string;
+  date: string;
+  maxDate: string;
+  status: string;
+  onSearchChange: (search: string) => void;
+  onDateChange: (date: string) => void;
+  onStatusChange: (status: string) => void;
+}
+
+export function AttendanceFilters({
+  search,
+  date,
+  maxDate,
+  status,
+  onSearchChange,
+  onDateChange,
+  onStatusChange,
+}: AttendanceFiltersProps) {
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0] bg-white p-5 lg:flex-row lg:items-center lg:justify-between">
 
@@ -14,6 +32,9 @@ export function AttendanceFilters() {
 
         <input
           type="text"
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+          aria-label="Search employee"
           placeholder="Search employee..."
           className="w-full rounded-lg border border-[#E2E8F0] py-2.5 pl-10 pr-4 text-sm outline-none focus:border-[#0D9488]"
         />
@@ -27,7 +48,11 @@ export function AttendanceFilters() {
 
           <input
             type="date"
-            defaultValue="2026-12-12"
+            value={date}
+            max={maxDate}
+            onChange={(event) => onDateChange(event.target.value)}
+            aria-label="Attendance date"
+            required
             className="text-sm text-[#334155] outline-none"
           />
         </div>
@@ -36,12 +61,17 @@ export function AttendanceFilters() {
         <div className="flex items-center gap-2 rounded-lg border border-[#E2E8F0] px-3 py-2.5">
           <Filter size={18} className="text-[#64748B]" />
 
-          <select className="bg-transparent text-sm text-[#334155] outline-none">
+          <select
+            value={status}
+            onChange={(event) => onStatusChange(event.target.value)}
+            aria-label="Filter by status"
+            className="bg-transparent text-sm text-[#334155] outline-none"
+          >
             <option value="all">All Status</option>
-            <option value="present">Present</option>
-            <option value="absent">Absent</option>
-            <option value="late">Late</option>
-            <option value="checked-out">Checked Out</option>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+            <option value="Late">Late</option>
+            <option value="Checked Out">Checked Out</option>
           </select>
         </div>
       </div>

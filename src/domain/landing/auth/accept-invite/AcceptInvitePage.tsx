@@ -1,50 +1,19 @@
-import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
-import axios from 'axios';
+import { Link } from 'react-router-dom';
 import kithHrLogo from '@/assets/KithHrLogo.jpeg';
-import useAuth from '@/hooks/useAuth.ts';
 import { Field, PasswordInput } from '../RegistrationPage/UserStep.tsx';
-import { acceptInvite } from './service/AcceptInviteService.ts';
+import { useAcceptInvite } from './hooks/useAcceptInvite.ts';
 
 const AcceptInvitePage = () => {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
-  const { setToken, setUser } = useAuth();
-
-  const handleSubmit = async () => {
-    if (isSubmitting || !token) return;
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-
-    setError('');
-    setIsSubmitting(true);
-    try {
-      const response = await acceptInvite(token, password);
-      sessionStorage.setItem('authToken', response.token);
-      sessionStorage.setItem('authUser', JSON.stringify(response.user));
-      setToken(response.token);
-      setUser(response.user);
-      toast.success(response.message);
-      navigate('/employee/dashboard', { replace: true });
-    } catch (err) {
-      setError(
-        axios.isAxiosError<{ message?: string }>(err)
-          ? err.response?.data?.message ?? err.message
-          : 'Unable to set up your account.'
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const {
+    token,
+    password,
+    setPassword,
+    confirmPassword,
+    setConfirmPassword,
+    error,
+    isSubmitting,
+    handleSubmit,
+  } = useAcceptInvite();
 
   return (
     <main

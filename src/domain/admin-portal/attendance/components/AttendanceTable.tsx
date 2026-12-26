@@ -1,53 +1,15 @@
 
 import { Eye } from 'lucide-react';
+import type { Attendance } from '../types/AttendanceType.ts';
+import { formatTime } from '../utils/attendanceFormat.ts';
 
-const attendanceRecords = [
-  {
-    id: 1,
-    name: 'John Doe',
-    email: 'john@example.com',
-    department: 'Engineering',
-    checkIn: '08:05 AM',
-    checkOut: '05:10 PM',
-    status: 'Checked Out',
-  },
-  {
-    id: 2,
-    name: 'Sarah Ahmed',
-    email: 'sarah@example.com',
-    department: 'Human Resources',
-    checkIn: '08:30 AM',
-    checkOut: '--',
-    status: 'Present',
-  },
-  {
-    id: 3,
-    name: 'Michael James',
-    email: 'michael@example.com',
-    department: 'Finance',
-    checkIn: '09:25 AM',
-    checkOut: '--',
-    status: 'Late',
-  },
-  {
-    id: 4,
-    name: 'Grace Williams',
-    email: 'grace@example.com',
-    department: 'Marketing',
-    checkIn: '--',
-    checkOut: '--',
-    status: 'Absent',
-  },
-  {
-    id: 5,
-    name: 'David Johnson',
-    email: 'david@example.com',
-    department: 'Engineering',
-    checkIn: '08:15 AM',
-    checkOut: '04:45 PM',
-    status: 'Checked Out',
-  },
-];
+interface AttendanceTableProps {
+  records: Attendance[] | null;
+  error: string;
+  isFiltering: boolean;
+  onExport: () => void;
+  onView: (record: Attendance) => void;
+}
 
 const statusStyles: Record<string, string> = {
   'Checked Out': 'bg-blue-50 text-blue-700',
@@ -56,7 +18,20 @@ const statusStyles: Record<string, string> = {
   Absent: 'bg-red-50 text-red-700',
 };
 
-function AttendanceTable() {
+function AttendanceTable({
+  records,
+  error,
+  isFiltering,
+  onExport,
+  onView,
+}: AttendanceTableProps) {
+  // Shown in place of the rows when there are none to display
+  const message =
+    error ||
+    (!records && 'Loading attendance...') ||
+    (records?.length === 0 &&
+      (isFiltering ? 'No employees match your filters.' : 'No employees found.'));
+
   return (
     <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
 
@@ -70,7 +45,12 @@ function AttendanceTable() {
           </p>
         </div>
 
-        <button className="rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#142D4E] hover:bg-[#F8FAFC]">
+        <button
+          type="button"
+          onClick={onExport}
+          disabled={!records?.length}
+          className="rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#142D4E] hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-50"
+        >
           Export
         </button>
       </div>
@@ -89,32 +69,41 @@ function AttendanceTable() {
           </thead>
 
           <tbody className="divide-y divide-[#E2E8F0]">
-            {attendanceRecords.map((record) => (
-              <tr key={record.id} className="hover:bg-[#F8FAFC]">
+            {message && (
+              <tr>
+                <td
+                  colSpan={6}
+                  role={error ? 'alert' : 'status'}
+                  className={`px-5 py-10 text-center text-sm ${error ? 'text-red-700' : 'text-[#64748B]'}`}
+                >
+                  {message}
+                </td>
+              </tr>
+            )}
+
+            {records?.map((record) => (
+              <tr key={record.employee_id} className="hover:bg-[#F8FAFC]">
                 <td className="px-5 py-4">
                   <p className="text-sm font-semibold text-[#142D4E]">
-                    {record.name}
-                  </p>
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    {record.email}
+                    {record.employee_name}
                   </p>
                 </td>
 
                 <td className="px-5 py-4 text-sm text-[#334155]">
-                  {record.department}
+                  {record.department_name ?? 'Not assigned'}
                 </td>
 
                 <td className="px-5 py-4 text-sm text-[#334155]">
-                  {record.checkIn}
+                  {formatTime(record.check_in)}
                 </td>
 
                 <td className="px-5 py-4 text-sm text-[#334155]">
-                  {record.checkOut}
+                  {formatTime(record.check_out)}
                 </td>
 
                 <td className="px-5 py-4">
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${statusStyles[record.status]}`}
+                    className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${statusStyles[record.status]}`}
                   >
                     {record.status}
                   </span>
@@ -123,7 +112,8 @@ function AttendanceTable() {
                 <td className="px-5 py-4">
                   <button
                     type="button"
-                    aria-label={`View ${record.name} attendance`}
+                    onClick={() => onView(record)}
+                    aria-label={`View ${record.employee_name} attendance`}
                     className="rounded-lg p-2 text-[#64748B] hover:bg-[#E0F2F1] hover:text-[#0D9488]"
                   >
                     <Eye size={18} />
@@ -135,25 +125,11 @@ function AttendanceTable() {
         </table>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[#E2E8F0] px-5 py-4">
-        <p className="text-xs text-[#64748B]">
-          Showing 5 of 248 employees
+      {records && (
+        <p className="border-t border-[#E2E8F0] px-5 py-4 text-xs text-[#64748B]">
+          Total employees: {records.length}
         </p>
-
-        <div className="flex gap-2">
-          <button className="rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs text-[#64748B]">
-            Previous
-          </button>
-
-          <button className="rounded-lg bg-[#142D4E] px-3 py-1.5 text-xs text-white">
-            1
-          </button>
-
-          <button className="rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs text-[#64748B]">
-            Next
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -4,10 +4,7 @@ import {
   User,
   ArrowUpRight,
 } from 'lucide-react';
-import { getRecentActivities } from '../service/dashboardService.ts';
-import type { RecentActivities } from '../types/dashboard.ts';
-
-import { useEffect, useState } from 'react';
+import { useRecentActivities } from '../hooks/useRecentActivities.ts';
 
 /* Green = additions, navy = changes, red = removals, slate = system-generated */
 const actionStyles: Record<string, { badge: string; dot: string }> = {
@@ -16,23 +13,9 @@ const actionStyles: Record<string, { badge: string; dot: string }> = {
   Deleted: { badge: 'bg-red-50 text-red-700', dot: 'bg-red-500' },
   Generated: { badge: 'bg-slate-100 text-slate-600', dot: 'bg-slate-400' },
 };
+
 function RecentActivitiesTable() {
-  const [activities, setActivities] = useState<RecentActivities[]>([]);
-  const [activityError, setActivityError] = useState('');
-
-  useEffect(() => {
-    async function getRecentActivity() {
-      try {
-        const activityData = await getRecentActivities();
-        setActivities(activityData.activities);
-      } catch(err) {
-        console.error(err);
-        setActivityError("Error getting recent activities");
-      }
-    }
-
-    void getRecentActivity();
-  }, []);
+  const { activities, activityError } = useRecentActivities();
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">

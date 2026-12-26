@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { deleteEmployee, getErrorMessage } from '../service/employeeService';
+import { useDeleteEmployee } from '../hooks/useDeleteEmployee';
 import type { Employee } from '../types/employee';
 import Modal from './Modal';
 
@@ -10,21 +9,7 @@ interface DeleteEmployeeModalProps {
 }
 
 function DeleteEmployeeModal({ employee, onClose, onDeleted }: DeleteEmployeeModalProps) {
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
-
-  const handleDelete = async () => {
-    setIsDeleting(true);
-    setDeleteError('');
-
-    try {
-      await deleteEmployee(employee.id);
-      onDeleted();
-    } catch (error) {
-      setDeleteError(getErrorMessage(error, 'Unable to delete this employee. Please try again.'));
-      setIsDeleting(false);
-    }
-  };
+  const { isDeleting, deleteError, handleDelete } = useDeleteEmployee({ employee, onDeleted });
 
   return (
     <Modal title={`Delete ${employee.name}?`} onClose={onClose}>

@@ -1,63 +1,23 @@
 
-import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 
 import DepartmentModal from '../components/DepartmentModal';
 import DepartmentStats from '../components/DepartmentStats';
 import DepartmentTable from '../components/DepartmentTable';
-import type { Department } from '@/config/globalTypes/KithrType';
-import { getDepartments } from '../service/departmentService';
+import { useDepartments } from '../hooks/useDepartments';
 
 function DepartmentPage() {
-  const [departments, setDepartments] = useState<Department[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-
-  useEffect(() => {
-    let active = true;
-
-    getDepartments()
-      .then((loadedDepartments) => {
-        if (active) {
-          setDepartments(loadedDepartments);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setLoadError('Unable to load departments. Please try again.');
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const totalEmployees = departments.reduce(
-    (total, department) => total + department.employees,
-    0
-  );
-
-  const activeDepartments = departments.filter(
-    (department) => department.status === 'Active'
-  ).length;
-
-  const inactiveDepartments = departments.filter(
-    (department) => department.status === 'Inactive'
-  ).length;
-
-  const handleAddDepartment = (newDepartment: Department) => {
-    setDepartments((previousDepartments) => [
-      ...previousDepartments,
-      newDepartment,
-    ]);
-  };
+  const {
+    departments,
+    isModalOpen,
+    setIsModalOpen,
+    isLoading,
+    loadError,
+    totalEmployees,
+    activeDepartments,
+    inactiveDepartments,
+    handleAddDepartment,
+  } = useDepartments();
 
   return (
     <div className="space-y-6">

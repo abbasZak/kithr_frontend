@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useModal } from '../hooks/useModal';
 
 interface ModalProps {
   title: string;
@@ -9,14 +10,7 @@ interface ModalProps {
 
 /* A native dialog keeps keyboard focus inside and closes on Escape. */
 function Modal({ title, onClose, children }: ModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
+  const { dialogRef, titleId } = useModal();
 
   return (
     <dialog

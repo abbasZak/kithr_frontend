@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
@@ -11,6 +11,7 @@ import {
   ChevronRight,
   type LucideIcon,
 } from 'lucide-react';
+import { useSidebar } from '../hooks/useSidebar.ts';
 
 /*
   ─────────────────────────────────────────────
@@ -81,14 +82,7 @@ function LogoMark({ className = 'h-7 w-7' }: { className?: string }) {
 }
 
 function Sidebar() {
-  const navigate = useNavigate();
-
-  // Matches the token the registration flow stores.
-  // Replace with your existing logout handler if you have one.
-  const handleSignOut = () => {
-    sessionStorage.removeItem('authToken');
-    navigate('/login', { replace: true });
-  };
+  const { handleSignOut } = useSidebar();
 
   return (
     <aside

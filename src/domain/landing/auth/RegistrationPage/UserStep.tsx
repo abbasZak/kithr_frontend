@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useOnboarding } from './hooks/useOnboarding.ts';
+import { usePasswordVisibility } from './hooks/usePasswordVisibility.ts';
 
 interface Props {
   onBack: () => void;
@@ -70,7 +71,7 @@ export function PasswordInput({
   onChange: (value: string) => void;
   placeholder: string;
 }) {
-  const [visible, setVisible] = useState(false);
+  const { visible, toggleVisible } = usePasswordVisibility();
 
   return (
     <div className="relative">
@@ -87,7 +88,7 @@ export function PasswordInput({
       />
       <button
         type="button"
-        onClick={() => setVisible((v) => !v)}
+        onClick={toggleVisible}
         aria-label={visible ? 'Hide password' : 'Show password'}
         aria-pressed={visible}
         className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:text-[#1E2A3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D6B]/40"

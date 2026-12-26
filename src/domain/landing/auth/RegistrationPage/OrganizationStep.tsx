@@ -1,20 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { useOnboarding } from './hooks/useOnboarding.ts';
+import { type ReactNode } from 'react';
+import { useOrganizationStep } from './hooks/useOrganizationStep.ts';
 import { employeeRanges } from './type/RegistrationType.ts';
 
 interface Props {
   onNext: () => void;
-}
-
-interface Country {
-  name: {
-    common: string;
-  };
-  cca2: string;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }
 
 const industries = [
@@ -91,89 +80,16 @@ function Chevron() {
 }
 
 function OrganizationStep({ onNext }: Props) {
-  const { organization, updateOrganization } = useOnboarding();
-
-  const [countries, setCountries] = useState<Country[]>([]);
-  const [countrySearch, setCountrySearch] = useState('');
-  const [selectedCountryName, setSelectedCountryName] = useState('');
-  const [loadingCountries, setLoadingCountries] = useState(false);
-  const [countryError, setCountryError] = useState('');
-
-  useEffect(() => {
-    const query = countrySearch.trim();
-    if (!query || query === selectedCountryName) return;
-
-    const controller = new AbortController();
-    const timeout = window.setTimeout(async () => {
-      setLoadingCountries(true);
-      setCountryError('');
-
-      try {
-        const apiKey = import.meta.env.VITE_RESTCOUNTRIES_API_KEY;
-        if (!apiKey) {
-          throw new Error('Missing VITE_RESTCOUNTRIES_API_KEY in .env');
-        }
-
-        const response = await fetch(
-          `https://api.restcountries.com/countries/v5?q=${encodeURIComponent(query)}`,
-          {
-            headers: { Authorization: `Bearer ${apiKey}` },
-            signal: controller.signal,
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error(`Country search failed (${response.status})`);
-        }
-
-        const payload: unknown = await response.json();
-        if (
-          !isRecord(payload) ||
-          !isRecord(payload.data) ||
-          !Array.isArray(payload.data.objects)
-        ) {
-          throw new Error('Country API returned an unexpected response');
-        }
-
-        const data: Country[] = payload.data.objects.map((item): Country => {
-          if (
-            !isRecord(item) ||
-            !isRecord(item.names) ||
-            typeof item.names.common !== 'string' ||
-            !isRecord(item.codes) ||
-            typeof item.codes.alpha_2 !== 'string'
-          ) {
-            throw new Error('Country API returned an invalid country result');
-          }
-
-          return {
-            name: { common: item.names.common },
-            cca2: item.codes.alpha_2,
-          };
-        });
-
-        setCountries(
-          data.sort((a, b) => a.name.common.localeCompare(b.name.common))
-        );
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        console.error('Error fetching countries:', error);
-        setCountries([]);
-        setCountryError(
-          error instanceof Error ? error.message : 'Unable to load countries'
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoadingCountries(false);
-        }
-      }
-    }, 300);
-
-    return () => {
-      window.clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [countrySearch, selectedCountryName]);
+  const {
+    organization,
+    updateOrganization,
+    countries,
+    countrySearch,
+    loadingCountries,
+    countryError,
+    handleCountrySearch,
+    selectCountry,
+  } = useOrganizationStep();
 
   return (
     <div>
@@ -307,17 +223,7 @@ function OrganizationStep({ onNext }: Props) {
               id="org-country"
               type="search"
               value={countrySearch}
-              onChange={(e) => {
-                const query = e.target.value;
-                setCountrySearch(query);
-                setSelectedCountryName('');
-                updateOrganization({ country: '' });
-                if (!query.trim()) {
-                  setCountries([]);
-                  setLoadingCountries(false);
-                  setCountryError('');
-                }
-              }}
+              onChange={(e) => handleCountrySearch(e.target.value)}
               required
               placeholder={
                 organization.country
@@ -336,13 +242,7 @@ function OrganizationStep({ onNext }: Props) {
                   <li key={country.cca2}>
                     <button
                       type="button"
-                      onClick={() => {
-                        updateOrganization({ country: country.cca2 });
-                        setCountrySearch(country.name.common);
-                        setSelectedCountryName(country.name.common);
-                        setCountries([]);
-                        setLoadingCountries(false);
-                      }}
+                      onClick={() => selectCountry(country)}
                       className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-[#1E2A3F] transition hover:bg-[#E7F6EF] focus-visible:bg-[#E7F6EF] focus-visible:outline-none"
                     >
                       <span>{country.name.common}</span>

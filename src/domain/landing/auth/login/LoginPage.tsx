@@ -1,11 +1,6 @@
-import { useState } from 'react';
-import { toast } from 'sonner';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { LoginUser } from './service/LoginService.ts';
+import { useLogin } from './hooks/useLogin.ts';
 // Adjust this path to wherever your assets folder is relative to this file.
 import kithHrLogo from '@/assets/KithHrLogo.jpeg';
-import useAuth from '@/hooks/useAuth.ts';
 /*
   Brand tokens (sampled from the KithHR logo)
   navy #1E2A3F · navy-deep #141D2E · green #0F9D6B · green-dark #0B8A5C · green-tint #E7F6EF
@@ -36,46 +31,16 @@ function EyeIcon({ open }: { open: boolean }) {
 }
 
 const LoginPage = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
-  const { setToken, setUser } = useAuth();
- 
-  const handleLogin = async () => {
-    if (isSubmitting) return;
-
-    if (!email.trim() || !password) {
-      toast.error('Enter your email and password.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const response = await LoginUser({ email: email.trim(), password });
-      sessionStorage.setItem('authToken', response.token);
-      sessionStorage.setItem('authUser', JSON.stringify(response.user));
-      setToken(response.token);
-      setUser(response.user)
-      toast.success(response.message || 'Welcome back.');
-      navigate(
-        response.user.role === 'employee'
-          ? '/employee/dashboard'
-          : '/admin/dashboard',
-        { replace: true }
-      );
-    } catch (error) {
-      const message = axios.isAxiosError<{ message?: string }>(error)
-        ? error.response?.data?.message ?? error.message
-        : error instanceof Error
-          ? error.message
-          : 'Unable to sign you in.';
-      toast.error(message);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const {
+    email,
+    setEmail,
+    password,
+    setPassword,
+    showPassword,
+    setShowPassword,
+    isSubmitting,
+    handleLogin,
+  } = useLogin();
 
   return (
     <div

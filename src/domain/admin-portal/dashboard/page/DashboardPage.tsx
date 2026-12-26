@@ -6,12 +6,9 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 
-import { useEffect, useState } from 'react';
-
 import StatisticsPage from '../components/StatisticsPage';
 import RecentActivitiesTable from '../components/RecentActivitiesTable';
-import { getDashboardStats, getRecentCheckIns } from '../service/dashboardService.ts'
-import type {DashboardStatResponse, RecentAttendanceResponse} from '../types/dashboard.ts'; 
+import { useDashboard } from '../hooks/useDashboard.ts';
 
  /* KithHR tokens
   navy #1E2A3F · green #0F9D6B · green-tint #E7F6EF · navy-tint #EEF1F6
@@ -41,62 +38,13 @@ const statusStyles: Record<string, { badge: string; dot: string }> = {
 };
 
 function DashboardPage() {
-  const [stats, setStats] = useState<DashboardStatResponse | null>(null)
-  const [isStatsLoading, setIsStatsLoading] = useState(true);
-  const [statsError, setStatsError] = useState<string | null>(null);
-  const [attendanceError, setAttendanceError] = useState<string>("");
-  const [attendanceData, setAttendanceData] = useState<RecentAttendanceResponse | null>(null);
-
-  useEffect(() => {
-    let isCurrent = true;
-
-    const fetchStats = async () => {
-      try {
-        const statData = await getDashboardStats();
-        if (isCurrent) {
-          setStats(statData);
-        }
-      } catch (error) {
-        console.error('Unable to load dashboard statistics', error);
-        if (isCurrent) {
-          setStatsError('Unable to load dashboard statistics.');
-        }
-      } finally {
-        if (isCurrent) {
-          setIsStatsLoading(false);
-        }
-      }
-    };
-
-    void fetchStats();
-
-    return () => {
-      isCurrent = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    let isCurrent = true;
-    async function getTodaysAttendance() {
-      
-      try {
-        const attendanceData = await getRecentCheckIns();
-        if (isCurrent) {
-          setAttendanceData(attendanceData);
-        }
-        
-      } catch (err) {
-        console.error('Error getting attendance data');
-        setAttendanceError("Unable to load todays attendance.");
-      }
-    }
-
-    void getTodaysAttendance();
-
-    return () => {
-      isCurrent = false;
-    }
-  }, [])
+  const {
+    stats,
+    isStatsLoading,
+    statsError,
+    attendanceData,
+    attendanceError,
+  } = useDashboard();
 
   return (
     <div className="space-y-10">

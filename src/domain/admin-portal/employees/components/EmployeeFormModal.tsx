@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Department } from '@/config/globalTypes/KithrType';
-import { createEmployee, getErrorMessage, updateEmployee } from '../service/employeeService';
+import { useEmployeeForm } from '../hooks/useEmployeeForm';
 import type { Employee } from '../types/employee';
 import Modal from './Modal';
 
@@ -19,38 +18,19 @@ const inputClass =
   'focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10';
 
 function EmployeeFormModal({ employee, departments, onClose, onSaved }: EmployeeFormModalProps) {
-  const [name, setName] = useState(employee?.name ?? '');
-  const [email, setEmail] = useState(employee?.email ?? '');
-  const [phone, setPhone] = useState(employee?.phone ?? '');
-  const [departmentId, setDepartmentId] = useState(String(employee?.departmentId ?? ''));
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsSubmitting(true);
-    setSubmitError('');
-
-    const input = {
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      departmentId: Number(departmentId),
-    };
-
-    try {
-      if (employee) {
-        await updateEmployee(employee.id, input);
-        onSaved(`${input.name} was updated.`);
-      } else {
-        await createEmployee(input);
-        onSaved(`${input.name} was added.`);
-      }
-    } catch (error) {
-      setSubmitError(getErrorMessage(error, 'Unable to save this employee. Please try again.'));
-      setIsSubmitting(false);
-    }
-  };
+  const {
+    name,
+    setName,
+    email,
+    setEmail,
+    phone,
+    setPhone,
+    departmentId,
+    setDepartmentId,
+    isSubmitting,
+    submitError,
+    handleSubmit,
+  } = useEmployeeForm({ employee, onSaved });
 
   const title = employee ? 'Edit employee' : 'Add employee';
 
