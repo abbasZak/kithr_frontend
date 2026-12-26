@@ -6,6 +6,7 @@ import AdminRoutes from './AdminRoutes';
 import EmployeeRoutes from './EmployeeRoutes';
 import RegistrationRoute from './RegistrationRoute';
 import LoginRoutes from './LoginRoutes.tsx';
+import AcceptInviteRoute from './AcceptInviteRoute.tsx';
 
 const AppRoute = () => {
 
@@ -14,7 +15,8 @@ const AppRoute = () => {
         ...RegistrationRoute,
         ...AdminRoutes,
         ...EmployeeRoutes,
-        ...LoginRoutes
+        ...LoginRoutes,
+        ...AcceptInviteRoute
     ]);
 
     return routes;

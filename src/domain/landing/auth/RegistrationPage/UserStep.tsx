@@ -15,7 +15,7 @@ const inputClass =
   'placeholder:text-slate-400 outline-none transition ' +
   'hover:border-slate-300 focus:border-[#0F9D6B] focus:ring-4 focus:ring-[#0F9D6B]/15';
 
-function Field({
+export function Field({
   id,
   label,
   hint,
@@ -59,7 +59,7 @@ function EyeIcon({ open }: { open: boolean }) {
   );
 }
 
-function PasswordInput({
+export function PasswordInput({
   id,
   value,
   onChange,
