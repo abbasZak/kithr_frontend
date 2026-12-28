@@ -7,6 +7,7 @@ import DashboardPage from '@/domain/admin-portal/dashboard/page/DashboardPage';
 import EmployeePage from '@/domain/admin-portal/employees/page/EmployeePage';
 import DepartmentPage from '@/domain/admin-portal/department/page/DepartmentPage';
 import AdminAttendancePage from '@/domain/admin-portal/attendance/page/AttendancePage';
+import LeavePage from '@/domain/admin-portal/leave/page/LeavePage';
 import ProtectedRoutes from './ProtectedRoutes.tsx';
 
 const AdminRoutes: RouteObject[] = [
@@ -34,6 +35,10 @@ const AdminRoutes: RouteObject[] = [
                     {
                         path: 'attendance',
                         element: <AdminAttendancePage />
+                    },
+                    {
+                        path: 'leave',
+                        element: <LeavePage />
                     }
                 ]
             }

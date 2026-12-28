@@ -1,138 +1,129 @@
-
-import { Eye } from 'lucide-react';
+import { getInitials } from '../../leave/utils/leaveFormat.ts';
 import type { Attendance } from '../types/AttendanceType.ts';
-import { formatTime } from '../utils/attendanceFormat.ts';
+import {
+  getArrival,
+  getPresence,
+  getWorkedMinutes,
+  toPercent,
+  type DayRange,
+} from '../utils/attendanceDay.ts';
+import { formatDuration, formatHour, formatTime } from '../utils/attendanceFormat.ts';
+import ArrivalBadge from './ArrivalBadge';
+import WorkdayBar from './WorkdayBar';
 
 interface AttendanceTableProps {
-  records: Attendance[] | null;
-  error: string;
+  records: Attendance[];
+  range: DayRange;
+  isToday: boolean;
   isFiltering: boolean;
-  onExport: () => void;
   onView: (record: Attendance) => void;
 }
 
-const statusStyles: Record<string, string> = {
-  'Checked Out': 'bg-blue-50 text-blue-700',
-  Present: 'bg-emerald-50 text-emerald-700',
-  Late: 'bg-amber-50 text-amber-700',
-  Absent: 'bg-red-50 text-red-700',
-};
+function AttendanceTable({ records, range, isToday, isFiltering, onView }: AttendanceTableProps) {
+  if (records.length === 0) {
+    return (
+      <p className="px-5 py-12 text-center text-sm text-[#64748B]" role="status">
+        {isFiltering ? 'No employees match your filters.' : 'No employees yet.'}
+      </p>
+    );
+  }
 
-function AttendanceTable({
-  records,
-  error,
-  isFiltering,
-  onExport,
-  onView,
-}: AttendanceTableProps) {
-  // Shown in place of the rows when there are none to display
-  const message =
-    error ||
-    (!records && 'Loading attendance...') ||
-    (records?.length === 0 &&
-      (isFiltering ? 'No employees match your filters.' : 'No employees found.'));
+  const hours: number[] = [];
+  for (let minutes = range.start; minutes <= range.end; minutes += 60) {
+    // Label 9:00 and every third hour from it
+    if ((minutes / 60) % 3 === 0) hours.push(minutes);
+  }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
-
-      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
-        <div>
-          <h3 className="font-semibold text-[#142D4E]">
-            Employee Attendance
-          </h3>
-          <p className="mt-1 text-xs text-[#64748B]">
-            Daily attendance records for all employees
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onExport}
-          disabled={!records?.length}
-          className="rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#142D4E] hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Export
-        </button>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-[#F8FAFC]">
-            <tr className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-              <th className="px-5 py-4">Employee</th>
-              <th className="px-5 py-4">Department</th>
-              <th className="px-5 py-4">Check In</th>
-              <th className="px-5 py-4">Check Out</th>
-              <th className="px-5 py-4">Status</th>
-              <th className="px-5 py-4">Action</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-[#E2E8F0]">
-            {message && (
-              <tr>
-                <td
-                  colSpan={6}
-                  role={error ? 'alert' : 'status'}
-                  className={`px-5 py-10 text-center text-sm ${error ? 'text-red-700' : 'text-[#64748B]'}`}
-                >
-                  {message}
-                </td>
-              </tr>
-            )}
-
-            {records?.map((record) => (
-              <tr key={record.employee_id} className="hover:bg-[#F8FAFC]">
-                <td className="px-5 py-4">
-                  <p className="text-sm font-semibold text-[#142D4E]">
-                    {record.employee_name}
-                  </p>
-                </td>
-
-                <td className="px-5 py-4 text-sm text-[#334155]">
-                  {record.department_name ?? 'Not assigned'}
-                </td>
-
-                <td className="px-5 py-4 text-sm text-[#334155]">
-                  {formatTime(record.check_in)}
-                </td>
-
-                <td className="px-5 py-4 text-sm text-[#334155]">
-                  {formatTime(record.check_out)}
-                </td>
-
-                <td className="px-5 py-4">
+    <div className="relative overflow-x-auto">
+      <table className="w-full text-left">
+        <thead>
+          <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#64748B]">
+            <th className="min-w-[220px] px-5 py-3">Employee</th>
+            <th className="w-2/5 min-w-[280px] px-5 py-3">
+              <span className="sr-only">Workday</span>
+              <div aria-hidden="true" className="relative h-4 font-medium tabular-nums">
+                {hours.map((minutes) => (
                   <span
-                    className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${statusStyles[record.status]}`}
+                    key={minutes}
+                    className="absolute -translate-x-1/2"
+                    style={{ left: `${toPercent(minutes, range)}%` }}
                   >
-                    {record.status}
+                    {formatHour(minutes)}
                   </span>
-                </td>
+                ))}
+              </div>
+            </th>
+            <th className="px-5 py-3">In and out</th>
+            <th className="px-5 py-3">Hours</th>
+            <th className="px-5 py-3">Arrival</th>
+            <th className="px-5 py-3"><span className="sr-only">Action</span></th>
+          </tr>
+        </thead>
 
-                <td className="px-5 py-4">
+        <tbody className="divide-y divide-[#EEF2F6]">
+          {records.map((record) => {
+            const worked = getWorkedMinutes(record, isToday);
+
+            return (
+              <tr
+                key={record.employee_id}
+                onClick={() => onView(record)}
+                className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+              >
+                <td className="px-5 py-3.5">
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8EDF4] text-xs font-bold text-[#142D4E]"
+                    >
+                      {getInitials(record.employee_name)}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-[#142D4E]">{record.employee_name}</p>
+                      <p className="mt-0.5 text-xs text-[#64748B]">
+                        {record.department_name ?? 'No department'}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-5 py-3.5">
+                  <WorkdayBar record={record} range={range} isToday={isToday} />
+                </td>
+                <td className="whitespace-nowrap px-5 py-3.5">
+                  <p className="text-sm font-medium tabular-nums text-[#142D4E]">
+                    {record.check_in
+                      ? `${formatTime(record.check_in)}${record.check_out ? ` – ${formatTime(record.check_out)}` : ''}`
+                      : '—'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#64748B]">{getPresence(record, isToday)}</p>
+                </td>
+                <td className="whitespace-nowrap px-5 py-3.5 text-sm font-semibold tabular-nums text-[#142D4E]">
+                  {worked === null ? '—' : formatDuration(worked)}
+                </td>
+                <td className="px-5 py-3.5">
+                  <ArrivalBadge arrival={getArrival(record)} />
+                </td>
+                <td className="px-5 py-3.5 text-right">
                   <button
                     type="button"
-                    onClick={() => onView(record)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onView(record);
+                    }}
                     aria-label={`View ${record.employee_name} attendance`}
-                    className="rounded-lg p-2 text-[#64748B] hover:bg-[#E0F2F1] hover:text-[#0D9488]"
+                    className="rounded-lg px-4 py-2 text-sm font-medium text-[#142D4E] transition hover:bg-[#E8EDF4]"
                   >
-                    <Eye size={18} />
+                    View
                   </button>
                 </td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {records && (
-        <p className="border-t border-[#E2E8F0] px-5 py-4 text-xs text-[#64748B]">
-          Total employees: {records.length}
-        </p>
-      )}
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
 
 export default AttendanceTable;
-    

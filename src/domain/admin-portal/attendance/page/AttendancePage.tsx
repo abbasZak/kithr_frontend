@@ -1,93 +1,99 @@
-import { CalendarDays } from 'lucide-react';
-
-import AttendanceStats from '../components/AttendanceStats';
-import { AttendanceFilters } from '../components/AttendanceFilters';
+import LoadError from '../../leave/components/LoadError';
+import { parseDate } from '../../leave/utils/leaveFormat.ts';
+import AttendanceDatePicker from '../components/AttendanceDatePicker';
+import AttendancePanel from '../components/AttendancePanel';
+import AttendanceSummary from '../components/AttendanceSummary';
 import AttendanceTable from '../components/AttendanceTable';
-import AttendanceViewModal from '../components/AttendanceViewModal';
+import AttendanceToolbar from '../components/AttendanceToolbar';
 import { useAttendance } from '../hooks/useAttendance.ts';
+import { getDayRange } from '../utils/attendanceDay.ts';
 
 function AttendancePage() {
   const {
-    stats,
-    isStatsLoading,
-    statsError,
-    attendanceError,
-    isAttendanceLoading,
-    filteredAttendance,
-    isFiltering,
+    records,
+    filteredRecords,
+    counts,
+    loadError,
+    reload,
+    date,
+    today,
+    isToday,
+    changeDate,
+    showPreviousDay,
+    showNextDay,
     search,
     setSearch,
-    date,
-    setDate,
-    selectedDate,
-    maxDate,
-    status,
-    setStatus,
+    arrival,
+    setArrival,
     selectedRecord,
     setSelectedRecord,
     handleExport,
   } = useAttendance();
 
+  // From every record, so the hours don't shift while filtering
+  const range = getDayRange(records ?? [], isToday);
+
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-bold text-[#142D4E]">
-            Attendance Management
-          </h1>
-
+          <h1 className="text-2xl font-bold text-[#142D4E]">Attendance</h1>
           <p className="mt-1 text-sm text-[#64748B]">
-            Monitor and manage employee attendance records.
+            {parseDate(date).toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric',
+            })}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-sm text-[#64748B]">
-          <CalendarDays size={18} />
-          <span>
-            {selectedDate.toLocaleDateString(undefined, {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </span>
-        </div>
+        <AttendanceDatePicker
+          date={date}
+          today={today}
+          onChange={changeDate}
+          onPrevious={showPreviousDay}
+          onNext={showNextDay}
+        />
       </div>
 
-      {/* Error notice (non-blocking) */}
-      {statsError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
-          {statsError}
-        </div>
+      {loadError && <LoadError message={loadError} onRetry={reload} />}
+
+      {!records && !loadError && (
+        <p className="text-sm text-[#64748B]" role="status">Loading attendance...</p>
       )}
 
-      {/* Statistics */}
-      <AttendanceStats stats={stats} isLoading={isStatsLoading} />
+      {records && (
+        <>
+          <AttendanceSummary counts={counts} isToday={isToday} />
 
-      {/* Filters */}
-      <AttendanceFilters
-        search={search}
-        date={date}
-        maxDate={maxDate}
-        status={status}
-        onSearchChange={setSearch}
-        onDateChange={setDate}
-        onStatusChange={setStatus}
-      />
-
-      {/* Attendance Records */}
-      <AttendanceTable
-        records={isAttendanceLoading ? null : filteredAttendance}
-        error={attendanceError}
-        isFiltering={isFiltering}
-        onExport={handleExport}
-        onView={setSelectedRecord}
-      />
+          <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
+            <AttendanceToolbar
+              counts={counts}
+              arrival={arrival}
+              search={search}
+              canExport={filteredRecords.length > 0}
+              onArrivalChange={setArrival}
+              onSearchChange={setSearch}
+              onExport={handleExport}
+            />
+            <AttendanceTable
+              records={filteredRecords}
+              range={range}
+              isToday={isToday}
+              isFiltering={Boolean(search.trim()) || arrival !== 'all'}
+              onView={setSelectedRecord}
+            />
+          </div>
+        </>
+      )}
 
       {selectedRecord && (
-        <AttendanceViewModal
+        <AttendancePanel
           record={selectedRecord}
+          date={date}
+          range={range}
+          isToday={isToday}
           onClose={() => setSelectedRecord(null)}
         />
       )}

@@ -5,6 +5,14 @@ export const formatTime = (value: string | null) =>
     ? new Date(value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
     : '--';
 
+export const formatDuration = (minutes: number) => {
+  const total = Math.round(minutes);
+  const hours = Math.floor(total / 60);
+  return hours > 0 ? `${hours}h ${total % 60}m` : `${total}m`;
+};
+
+export const formatHour = (minutes: number) => `${String(minutes / 60).padStart(2, '0')}:00`;
+
 const toCsvCell = (value: string) => {
   // A leading quote stops spreadsheets from running a name like "=1+1" as a formula
   const safeValue = /^[=+\-@\t\r]/.test(value) && value !== '--' ? `'${value}` : value;
