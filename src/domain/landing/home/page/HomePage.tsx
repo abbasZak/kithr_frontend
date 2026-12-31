@@ -8,11 +8,7 @@ import SecuritySection from '../components/SecuritySection';
 
 const HomePage = () => (
   <div
-    className="min-h-screen bg-white text-[#1E2A3F]"
-    style={{
-      fontFamily:
-        "'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
-    }}
+    className="min-h-screen bg-white font-sans text-[#1E2A3F]"
   >
     <LandingHeader />
     <main>

@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router-dom';
+import useAuth from '@/hooks/useAuth.ts';
 
 export function useSidebar() {
   const navigate = useNavigate();
+  const { logOut } = useAuth();
 
-  // Matches the token the registration flow stores.
-  // Replace with your existing logout handler if you have one.
   const handleSignOut = () => {
-    sessionStorage.removeItem('authToken');
+    logOut();
     navigate('/login', { replace: true });
   };
 

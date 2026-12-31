@@ -7,7 +7,7 @@ const SecuritySection = () => (
   <section id="security" className="scroll-mt-16 bg-[#0A7550] text-white">
     <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:py-24">
       <div>
-        <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl">
+        <h2 className="text-3xl font-bold leading-tight text-balance sm:text-5xl">
           Your people data stays in your organization
         </h2>
         <p className="mt-5 leading-7 text-white/90">
@@ -24,7 +24,7 @@ const SecuritySection = () => (
               {items.map((item) => (
                 <li
                   key={item}
-                  className={`rounded-xl px-3 py-4 text-sm font-semibold sm:px-5 sm:text-base ${
+                  className={`scroll-rise rounded-xl px-3 py-4 text-sm font-semibold sm:px-5 sm:text-base ${
                     index === 0 ? 'bg-white text-[#1E2A3F]' : 'bg-[#075C3E] text-white'
                   }`}
                 >

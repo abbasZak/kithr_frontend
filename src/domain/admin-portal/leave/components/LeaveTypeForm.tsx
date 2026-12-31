@@ -1,14 +1,10 @@
+import { buttonClass, inputClass, labelClass } from '@/components/ui/styles.ts';
 import { useLeaveTypeForm } from '../hooks/useLeaveTypeForm';
 import type { LeaveType } from '../types/leave';
 
 interface LeaveTypeFormProps {
   onCreated: (leaveType: LeaveType) => void;
 }
-
-const inputClass =
-  'w-full rounded-lg border border-[#CBD5E1] px-4 py-2.5 text-sm outline-none ' +
-  'focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10';
-const labelClass = 'mb-2 block text-sm font-medium text-[#334155]';
 
 function LeaveTypeForm({ onCreated }: LeaveTypeFormProps) {
   const {
@@ -31,9 +27,9 @@ function LeaveTypeForm({ onCreated }: LeaveTypeFormProps) {
     <form
       onSubmit={handleSubmit}
       aria-labelledby="leave-type-form-title"
-      className="space-y-5 rounded-xl border border-[#E2E8F0] bg-white p-5"
+      className="space-y-5 panel p-5"
     >
-      <h2 id="leave-type-form-title" className="text-lg font-bold text-[#142D4E]">
+      <h2 id="leave-type-form-title" className="text-lg font-bold text-ink">
         Add a leave type
       </h2>
 
@@ -70,7 +66,7 @@ function LeaveTypeForm({ onCreated }: LeaveTypeFormProps) {
 
       <div>
         <label htmlFor="leave-type-description" className={labelClass}>
-          Description <span className="font-normal text-[#64748B]">(optional)</span>
+          Description <span className="font-normal text-muted">(optional)</span>
         </label>
         <textarea
           id="leave-type-description"
@@ -84,21 +80,21 @@ function LeaveTypeForm({ onCreated }: LeaveTypeFormProps) {
       </div>
 
       <div className="space-y-3">
-        <label className="flex items-center gap-3 text-sm text-[#334155]">
+        <label className="flex items-center gap-3 text-sm text-body">
           <input
             type="checkbox"
             checked={isPaid}
             onChange={(event) => setIsPaid(event.target.checked)}
-            className="h-4 w-4 accent-[#0B7A53]"
+            className="h-4 w-4 accent-leaf"
           />
           Paid leave
         </label>
-        <label className="flex items-center gap-3 text-sm text-[#334155]">
+        <label className="flex items-center gap-3 text-sm text-body">
           <input
             type="checkbox"
             checked={isActive}
             onChange={(event) => setIsActive(event.target.checked)}
-            className="h-4 w-4 accent-[#0B7A53]"
+            className="h-4 w-4 accent-leaf"
           />
           Active
         </label>
@@ -109,7 +105,7 @@ function LeaveTypeForm({ onCreated }: LeaveTypeFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-lg bg-[#142D4E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1E416B] disabled:cursor-not-allowed disabled:opacity-50"
+        className={`${buttonClass('primary')} w-full`}
       >
         {isSubmitting ? 'Adding...' : 'Add leave type'}
       </button>

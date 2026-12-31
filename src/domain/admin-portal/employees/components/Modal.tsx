@@ -1,15 +1,18 @@
 import { type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { iconButtonClass } from '@/components/ui/styles.ts';
 import { useModal } from '../hooks/useModal';
 
 interface ModalProps {
   title: string;
   onClose: () => void;
+  /* For forms with a lot to choose from. */
+  wide?: boolean;
   children: ReactNode;
 }
 
 /* A native dialog keeps keyboard focus inside and closes on Escape. */
-function Modal({ title, onClose, children }: ModalProps) {
+function Modal({ title, onClose, wide = false, children }: ModalProps) {
   const { dialogRef, titleId } = useModal();
 
   return (
@@ -20,16 +23,18 @@ function Modal({ title, onClose, children }: ModalProps) {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-white text-[#1E2A3F] shadow-xl backdrop:bg-black/50"
+      className={`m-auto w-[calc(100%-2rem)] rounded-3xl bg-white text-ink shadow-2xl backdrop:bg-ink/60 ${
+        wide ? 'max-w-2xl' : 'max-w-lg'
+      }`}
     >
-      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-5">
-        <h2 id={titleId} className="text-lg font-bold text-[#142D4E]">
+      <div className="flex items-center justify-between border-b border-line px-6 py-4">
+        <h2 id={titleId} className="text-lg font-semibold text-ink">
           {title}
         </h2>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg p-2 text-[#64748B] hover:bg-[#F1F5F9]"
+          className={iconButtonClass}
           aria-label="Close"
         >
           <X size={20} />

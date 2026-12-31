@@ -1,5 +1,6 @@
 
-import { Eye, Pencil, Trash2 } from 'lucide-react';
+import { Building2, Eye, Pencil, Trash2 } from 'lucide-react';
+import { iconButtonClass } from '@/components/ui/styles.ts';
 import type { Department } from '@/config/globalTypes/KithrType';
 
 interface DepartmentTableProps {
@@ -8,21 +9,11 @@ interface DepartmentTableProps {
 
 function DepartmentTable({ departments }: DepartmentTableProps) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
-
-      <div className="border-b border-[#E2E8F0] px-5 py-5">
-        <h3 className="font-semibold text-[#142D4E]">
-          All Departments
-        </h3>
-        <p className="mt-1 text-xs text-[#64748B]">
-          View and manage your organization's departments.
-        </p>
-      </div>
-
+    <div className="panel overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left">
-          <thead className="bg-[#F8FAFC]">
-            <tr className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+          <thead className="border-b border-line">
+            <tr className="text-xs font-semibold text-muted">
               <th className="px-5 py-4">Department</th>
               <th className="px-5 py-4">Manager</th>
               <th className="px-5 py-4">Employees</th>
@@ -31,24 +22,24 @@ function DepartmentTable({ departments }: DepartmentTableProps) {
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#E2E8F0]">
+          <tbody className="divide-y divide-line">
             {departments.length > 0 ? (
               departments.map((department) => (
-                <tr key={department.id} className="hover:bg-[#F8FAFC]">
+                <tr key={department.id} className="hover:bg-canvas">
                   <td className="px-5 py-4">
-                    <p className="text-sm font-semibold text-[#142D4E]">
+                    <p className="text-sm font-semibold text-ink">
                       {department.name}
                     </p>
-                    <p className="mt-1 max-w-xs truncate text-xs text-[#64748B]">
+                    <p className="mt-1 max-w-xs truncate text-xs text-muted">
                       {department.description}
                     </p>
                   </td>
 
-                  <td className="px-5 py-4 text-sm text-[#334155]">
+                  <td className="px-5 py-4 text-sm text-body">
                     {department.manager}
                   </td>
 
-                  <td className="px-5 py-4 text-sm text-[#334155]">
+                  <td className="px-5 py-4 text-sm text-body">
                     {department.employees}
                   </td>
 
@@ -57,7 +48,7 @@ function DepartmentTable({ departments }: DepartmentTableProps) {
                       className={`rounded-full px-3 py-1 text-xs font-medium ${
                         department.status === 'Active'
                           ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-red-50 text-red-700'
+                          : 'bg-slate-100 text-slate-600'
                       }`}
                     >
                       {department.status}
@@ -69,7 +60,7 @@ function DepartmentTable({ departments }: DepartmentTableProps) {
                       <button
                         type="button"
                         aria-label={`View ${department.name}`}
-                        className="rounded-lg p-2 text-[#64748B] hover:bg-[#E0F2F1] hover:text-[#0D9488]"
+                        className={iconButtonClass}
                       >
                         <Eye size={17} />
                       </button>
@@ -77,7 +68,7 @@ function DepartmentTable({ departments }: DepartmentTableProps) {
                       <button
                         type="button"
                         aria-label={`Edit ${department.name}`}
-                        className="rounded-lg p-2 text-[#64748B] hover:bg-blue-50 hover:text-blue-600"
+                        className={iconButtonClass}
                       >
                         <Pencil size={17} />
                       </button>
@@ -85,7 +76,7 @@ function DepartmentTable({ departments }: DepartmentTableProps) {
                       <button
                         type="button"
                         aria-label={`Delete ${department.name}`}
-                        className="rounded-lg p-2 text-[#64748B] hover:bg-red-50 hover:text-red-600"
+                        className={`${iconButtonClass} hover:bg-red-50 hover:text-red-700`}
                       >
                         <Trash2 size={17} />
                       </button>
@@ -96,11 +87,11 @@ function DepartmentTable({ departments }: DepartmentTableProps) {
             ) : (
               <tr>
                 <td colSpan={5} className="px-5 py-12 text-center">
-                  <Building2Placeholder />
-                  <p className="mt-3 text-sm font-medium text-[#334155]">
+                  <Building2 size={28} aria-hidden="true" className="mx-auto text-muted" />
+                  <p className="mt-3 text-sm font-medium text-body">
                     No departments found
                   </p>
-                  <p className="mt-1 text-xs text-[#64748B]">
+                  <p className="mt-1 text-xs text-muted">
                     Add a department to get started.
                   </p>
                 </td>
@@ -110,19 +101,11 @@ function DepartmentTable({ departments }: DepartmentTableProps) {
         </table>
       </div>
 
-      <div className="border-t border-[#E2E8F0] px-5 py-4">
-        <p className="text-xs text-[#64748B]">
-          Showing {departments.length} departments
+      <div className="border-t border-line px-5 py-4">
+        <p className="text-xs text-muted">
+          {departments.length} {departments.length === 1 ? 'department' : 'departments'}
         </p>
       </div>
-    </div>
-  );
-}
-
-function Building2Placeholder() {
-  return (
-    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F5F9] text-[#64748B]">
-      <span className="text-xl">⌂</span>
     </div>
   );
 }

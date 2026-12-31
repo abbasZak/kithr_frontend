@@ -13,6 +13,7 @@ export function useEmployeeForm({ employee, onSaved }: UseEmployeeFormOptions) {
   const [email, setEmail] = useState(employee?.email ?? '');
   const [phone, setPhone] = useState(employee?.phone ?? '');
   const [departmentId, setDepartmentId] = useState(String(employee?.departmentId ?? ''));
+  const [status, setStatus] = useState(employee?.status);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -30,11 +31,14 @@ export function useEmployeeForm({ employee, onSaved }: UseEmployeeFormOptions) {
 
     try {
       if (employee) {
-        await updateEmployee(employee.id, input);
+        await updateEmployee(employee.id, {
+          ...input,
+          status: status === employee.status ? undefined : status,
+        });
         onSaved(`${input.name} was updated.`);
       } else {
         await createEmployee(input);
-        onSaved(`${input.name} was added.`);
+        onSaved(`${input.name} was invited.`);
       }
     } catch (error) {
       setSubmitError(getErrorMessage(error, 'Unable to save this employee. Please try again.'));
@@ -51,6 +55,8 @@ export function useEmployeeForm({ employee, onSaved }: UseEmployeeFormOptions) {
     setPhone,
     departmentId,
     setDepartmentId,
+    status,
+    setStatus,
     isSubmitting,
     submitError,
     handleSubmit,

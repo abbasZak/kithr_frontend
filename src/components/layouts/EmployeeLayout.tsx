@@ -1,15 +1,25 @@
-import { Outlet } from 'react-router-dom';
-import Sidebar from '@/domain/admin-portal/roots/components/sidebar.tsx';
+import { CalendarCheck, CalendarDays, LayoutDashboard } from 'lucide-react';
+import Sidebar, { type NavGroup } from '@/domain/admin-portal/roots/components/sidebar.tsx';
+import Navbar from '@/domain/admin-portal/roots/components/Navbar.tsx';
+import AppShell from './AppShell.tsx';
+
+const employeeNavGroups: NavGroup[] = [
+  {
+    items: [
+      { label: 'Dashboard', to: '/employee/dashboard', icon: LayoutDashboard },
+      { label: 'Leave', to: '/employee/leave', icon: CalendarDays },
+      { label: 'Attendance', to: '/employee/attendance', icon: CalendarCheck },
+    ],
+  },
+];
 
 function EmployeeLayout() {
   return (
-    <div className="flex min-h-screen">
-      <Sidebar />
-
-      <main className="min-w-0 flex-1 bg-[#F8FAFC] p-8">
-        <Outlet />
-      </main>
-    </div>
+    <AppShell
+      sidebar={<Sidebar navGroups={employeeNavGroups} roleLabel="Employee" />}
+      navbar={<Navbar viewLabel="Employee" />}
+      widthClass="max-w-[1200px]"
+    />
   );
 }
 

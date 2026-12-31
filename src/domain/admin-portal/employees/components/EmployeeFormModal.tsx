@@ -1,7 +1,9 @@
+import { buttonClass, inputClass, labelClass } from '@/components/ui/styles.ts';
 import { Link } from 'react-router-dom';
 import type { Department } from '@/config/globalTypes/KithrType';
 import { useEmployeeForm } from '../hooks/useEmployeeForm';
 import type { Employee } from '../types/employee';
+import { assignableStatuses } from '../utils/employeeStatus';
 import Modal from './Modal';
 
 interface EmployeeFormModalProps {
@@ -11,11 +13,6 @@ interface EmployeeFormModalProps {
   onClose: () => void;
   onSaved: (message: string) => void;
 }
-
-const labelClass = 'mb-2 block text-sm font-medium text-[#334155]';
-const inputClass =
-  'w-full rounded-lg border border-[#E2E8F0] bg-white px-4 py-3 text-sm outline-none ' +
-  'focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10';
 
 function EmployeeFormModal({ employee, departments, onClose, onSaved }: EmployeeFormModalProps) {
   const {
@@ -27,6 +24,8 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }: Employee
     setPhone,
     departmentId,
     setDepartmentId,
+    status,
+    setStatus,
     isSubmitting,
     submitError,
     handleSubmit,
@@ -37,12 +36,12 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }: Employee
   if (departments.length === 0) {
     return (
       <Modal title={title} onClose={onClose}>
-        <p className="text-sm leading-6 text-[#334155]">
+        <p className="text-sm leading-6 text-body">
           Every employee belongs to a department, and you don’t have any yet.
         </p>
         <Link
           to="/admin/departments"
-          className="mt-5 inline-block rounded-lg bg-[#142D4E] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#1E416B]"
+          className={`${buttonClass('primary')} mt-5`}
         >
           Go to departments
         </Link>
@@ -111,22 +110,50 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }: Employee
           </select>
         </div>
 
+        {employee?.status === 'Invited' && (
+          <p className="text-sm text-muted">
+            You can change their status once they accept their invitation.
+          </p>
+        )}
+        {employee && employee.status !== 'Invited' && (
+          <div>
+            <label htmlFor="employee-status" className={labelClass}>Status</label>
+            <select
+              id="employee-status"
+              value={status}
+              onChange={(event) =>
+                setStatus(assignableStatuses.find((option) => option === event.target.value))
+              }
+              className={inputClass}
+            >
+              {assignableStatuses.map((option) => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+            {status === 'Exited' && employee.status !== 'Exited' && (
+              <p className="mt-2 text-sm text-amber-800">
+                Saving this stops them logging in and removes any admin access and roles they have.
+              </p>
+            )}
+          </div>
+        )}
+
         {submitError && (
           <p role="alert" className="text-sm text-red-700">{submitError}</p>
         )}
 
-        <div className="flex justify-end gap-3 border-t border-[#E2E8F0] pt-5">
+        <div className="flex justify-end gap-3 border-t border-line pt-5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[#E2E8F0] px-5 py-2.5 text-sm font-medium text-[#334155] hover:bg-[#F8FAFC]"
+            className={buttonClass('secondary')}
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-lg bg-[#142D4E] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#1E416B] disabled:cursor-not-allowed disabled:opacity-50"
+            className={buttonClass('primary')}
           >
             {isSubmitting ? 'Saving...' : employee ? 'Save changes' : 'Add employee'}
           </button>

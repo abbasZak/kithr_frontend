@@ -1,32 +1,36 @@
-import DashboardPreview from './DashboardPreview';
+import type { CSSProperties } from 'react';
 import PrimaryCta from './PrimaryCta';
+import WorkdayScene from './WorkdayScene';
+
+/* Faint hour lines, like the ones behind a timeline */
+const hourLines: CSSProperties = {
+  backgroundImage: 'linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px)',
+  backgroundSize: 'calc(100% / 11) 100%',
+  maskImage: 'linear-gradient(to bottom, transparent, black 60%, transparent)',
+};
 
 const HeroSection = () => (
-  <section className="relative overflow-hidden bg-[#141D2E] text-white">
-    {/* The logo's rising bars, scaled up as the backdrop */}
-    <div
-      className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] items-end justify-end gap-6 pr-6 lg:flex"
-      aria-hidden="true"
-    >
-      <div className="h-[38%] w-1/4 rounded-t-3xl bg-[#1E2A3F]" />
-      <div className="h-[64%] w-1/4 rounded-t-3xl bg-[#26354F]" />
-      <div className="h-[90%] w-1/4 rounded-t-3xl bg-[#0F9D6B]" />
-    </div>
+  <section className="relative overflow-hidden bg-ink text-white">
+    <div aria-hidden="true" className="absolute inset-0" style={hourLines} />
 
-    <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] lg:py-24">
-      <div>
-        <h1 className="text-4xl font-extrabold leading-[1.06] tracking-tight text-balance sm:text-5xl">
+    <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 lg:pb-24 lg:pt-24">
+      <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-16">
+        <h1 className="animate-rise text-[2.6rem] font-bold leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
           Know who’s on your team and who’s in today
         </h1>
-        <p className="mt-6 max-w-md text-lg leading-8 text-slate-300">
-          KithHR gives your organization one place for employee records,
-          departments and daily attendance.
-        </p>
-        <div className="mt-9">
-          <PrimaryCta />
+        <div className="animate-rise" style={{ '--i': 2 } as CSSProperties}>
+          <p className="text-lg leading-8 text-slate-300">
+            KithHR gives your organization one place for employee records, attendance and leave.
+          </p>
+          <div className="mt-7">
+            <PrimaryCta />
+          </div>
         </div>
       </div>
-      <DashboardPreview />
+
+      <div className="animate-rise mt-14 lg:mt-20" style={{ '--i': 4 } as CSSProperties}>
+        <WorkdayScene />
+      </div>
     </div>
   </section>
 );

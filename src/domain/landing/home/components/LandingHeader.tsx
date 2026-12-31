@@ -18,7 +18,7 @@ const LandingHeader = () => {
   const { isAuthenticated } = useAuth();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-white/10 bg-[#141D2E]">
+    <header className="sticky top-0 z-20 border-b border-white/10 bg-ink">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link to="/" aria-label="KithHR home">
           <Brand />

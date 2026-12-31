@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import PageHeader from '@/components/ui/PageHeader.tsx';
+import Tabs from '@/components/ui/Tabs.tsx';
+import { can } from '@/config/access.ts';
+import useAuth from '@/hooks/useAuth.ts';
 import LeaveRequestPanel from '../components/LeaveRequestPanel';
 import LeaveTable from '../components/LeaveTable';
 import LeaveTimeline from '../components/LeaveTimeline';
@@ -17,7 +21,11 @@ const views: { value: View; label: string }[] = [
 ];
 
 function LeavePage() {
-  const [view, setView] = useState<View>('requests');
+  const { user } = useAuth();
+  const canViewRequests = can(user, 'leaveRequest.view');
+  const canCreateTypes = can(user, 'leaveType.create');
+  const [chosenView, setView] = useState<View>('requests');
+  const view = canViewRequests ? chosenView : 'types';
   const {
     requests,
     filteredRequests,
@@ -32,7 +40,7 @@ function LeavePage() {
     selectedRequest,
     setSelectedRequest,
     handleReviewed,
-  } = useLeaveRequests();
+  } = useLeaveRequests(canViewRequests);
   const {
     leaveTypes,
     loadError: typesError,
@@ -42,48 +50,32 @@ function LeavePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#E2E8F0] sm:flex-row sm:items-end">
-        <div className="sm:pb-5">
-          <h1 className="text-2xl font-bold text-[#142D4E]">Leave</h1>
-          <p className="mt-1 text-sm text-[#64748B]">
-            {requests && counts.pending > 0
-              ? `${counts.pending} ${counts.pending === 1 ? 'request needs' : 'requests need'} your decision.`
-              : 'Review time off and set the leave your organization offers.'}
-          </p>
-        </div>
-
-        <div role="group" aria-label="Leave sections" className="flex gap-6">
-          {views.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={view === value}
-              onClick={() => setView(value)}
-              className={`-mb-px border-b-2 pb-3 pt-2 text-sm font-semibold transition sm:pb-5 ${
-                view === value
-                  ? 'border-[#0F9D6B] text-[#142D4E]'
-                  : 'border-transparent text-[#64748B] hover:text-[#142D4E]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageHeader
+        title="Leave"
+        description={
+          requests && counts.pending > 0
+            ? `${counts.pending} ${counts.pending === 1 ? 'request needs' : 'requests need'} your decision.`
+            : 'Review time off and set the leave your organization offers.'
+        }
+      >
+        {canViewRequests && (
+          <Tabs label="Leave sections" value={view} options={views} onChange={setView} />
+        )}
+      </PageHeader>
 
       {view === 'requests' && (
         <>
           {loadError && <LoadError message={loadError} onRetry={reload} />}
 
           {!requests && !loadError && (
-            <p className="text-sm text-[#64748B]" role="status">Loading leave requests...</p>
+            <p className="text-sm text-muted" role="status">Loading leave requests...</p>
           )}
 
           {requests && (
             <>
               <LeaveTimeline requests={requests} onSelect={setSelectedRequest} />
 
-              <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
+              <div className="panel overflow-hidden">
                 <LeaveToolbar
                   counts={counts}
                   status={status}
@@ -107,11 +99,11 @@ function LeavePage() {
           <div className="space-y-4">
             {typesError && <LoadError message={typesError} onRetry={reloadTypes} />}
             {!leaveTypes && !typesError && (
-              <p className="text-sm text-[#64748B]" role="status">Loading leave types...</p>
+              <p className="text-sm text-muted" role="status">Loading leave types...</p>
             )}
             {leaveTypes && <LeaveTypeList leaveTypes={leaveTypes} />}
           </div>
-          <LeaveTypeForm onCreated={handleCreated} />
+          {canCreateTypes && <LeaveTypeForm onCreated={handleCreated} />}
         </div>
       )}
 
@@ -120,6 +112,7 @@ function LeavePage() {
           request={selectedRequest}
           requests={requests}
           leaveTypes={leaveTypes ?? []}
+          canReview={can(user, 'leaveRequest.review')}
           onClose={() => setSelectedRequest(null)}
           onReviewed={handleReviewed}
         />

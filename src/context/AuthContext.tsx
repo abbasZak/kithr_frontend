@@ -1,7 +1,9 @@
 import { createContext, useCallback, useEffect, useState } from 'react';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import type { User } from '@/config/globalTypes/KithrType';
+import api from '@/services/api.ts';
 
 interface AuthContextProp {
     user: User | null,
@@ -109,6 +111,41 @@ export const AuthProvider = ({children}: {children: React.ReactNode}) => {
         return () => {
             if (warningTimer !== undefined) window.clearTimeout(warningTimer);
             window.clearTimeout(expirationTimer);
+        };
+    }, [token, logOut, navigate]);
+
+    // An organization admin can change someone's access at any time. Checking again
+    // when they come back to the tab means they don't have to sign in again.
+    useEffect(() => {
+        if (!token) return;
+        let active = true;
+
+        const refreshUser = async () => {
+            try {
+                const { data } = await api.get<{ user: User }>('/auth/session');
+                if (!active) return;
+                sessionStorage.setItem('authUser', JSON.stringify(data.user));
+                setUser(data.user);
+            } catch (error) {
+                if (!active) return;
+                // The API no longer accepts this login, for example because they left
+                if (axios.isAxiosError<{ message?: string }>(error) && error.response?.status === 401) {
+                    logOut();
+                    toast.error(error.response.data?.message ?? 'Please sign in again.');
+                    navigate('/login', { replace: true });
+                    return;
+                }
+                // Keep the access we know about; the API checks every request anyway
+                console.error('Unable to refresh the session', error);
+            }
+        };
+
+        void refreshUser();
+        window.addEventListener('focus', refreshUser);
+
+        return () => {
+            active = false;
+            window.removeEventListener('focus', refreshUser);
         };
     }, [token, logOut, navigate]);
 

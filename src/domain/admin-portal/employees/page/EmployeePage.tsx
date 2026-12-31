@@ -1,15 +1,24 @@
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import PageHeader from '@/components/ui/PageHeader.tsx';
+import Pager from '@/components/ui/Pager.tsx';
+import SearchField from '@/components/ui/SearchField.tsx';
+import Tabs from '@/components/ui/Tabs.tsx';
+import { buttonClass } from '@/components/ui/styles.ts';
+import { can } from '@/config/access.ts';
+import useAuth from '@/hooks/useAuth.ts';
+import LoadError from '../../leave/components/LoadError';
 import DeleteEmployeeModal from '../components/DeleteEmployeeModal';
 import EmployeeFormModal from '../components/EmployeeFormModal';
 import EmployeeTable from '../components/EmployeeTable';
 import EmployeeViewModal from '../components/EmployeeViewModal';
 import { useEmployees } from '../hooks/useEmployees';
+import type { StatusFilter } from '../types/employee';
+import { employeeStatuses } from '../utils/employeeStatus';
 
-const pagerClass =
-  'rounded-lg border border-[#E2E8F0] px-4 py-2 text-sm font-medium text-[#334155] ' +
-  'hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-50';
+const filters: StatusFilter[] = ['all', ...employeeStatuses];
 
 function EmployeePage() {
+  const { user } = useAuth();
   const {
     searchText,
     setSearchText,
@@ -24,99 +33,71 @@ function EmployeePage() {
     closeModal,
     openForm,
     handleSaved,
-    handleDeleted,
   } = useEmployees();
+
+  const countFor = (status: StatusFilter) => {
+    if (!result) return undefined;
+    return status === 'all'
+      ? Object.values(result.statusCounts).reduce((sum, count) => sum + count, 0)
+      : result.statusCounts[status];
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-[#142D4E]">Employees</h1>
-          <p className="mt-1 text-sm text-[#64748B]">
-            Add, find and update the people in your organization.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => openForm()}
-          className="flex items-center justify-center gap-2 rounded-lg bg-[#142D4E] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#1E416B]"
-        >
-          <Plus size={18} />
-          Add employee
-        </button>
-      </div>
-
-      {loadError && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          {loadError}
-          <button type="button" onClick={reload} className="font-semibold underline">
-            Try again
+      <PageHeader
+        title="Employees"
+        description="Add, find and update the people in your organization."
+      >
+        {can(user, 'employees.create') && (
+          <button type="button" onClick={() => openForm()} className={buttonClass('primary')}>
+            <Plus size={17} aria-hidden="true" />
+            Add employee
           </button>
-        </div>
-      )}
+        )}
+      </PageHeader>
+
+      {loadError && <LoadError message={loadError} onRetry={reload} />}
 
       {!result && !loadError && (
-        <p className="text-sm text-[#64748B]" role="status">Loading employees...</p>
+        <p className="text-sm text-muted" role="status">Loading employees...</p>
       )}
 
       {result && pagination && (
-        <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
-          <div className="border-b border-[#E2E8F0] p-5">
-            <div className="relative max-w-sm">
-              <Search
-                size={18}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-              />
-              <input
-                type="search"
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-                placeholder="Search by name or email"
-                aria-label="Search employees by name or email"
-                className="w-full rounded-lg border border-[#E2E8F0] py-2.5 pl-10 pr-4 text-sm outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/10"
-              />
-            </div>
+        <div className="panel overflow-hidden">
+          <div className="flex flex-col gap-4 border-b border-line p-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+            <Tabs
+              label="Filter by status"
+              value={query.status}
+              options={filters.map((status) => ({
+                value: status,
+                label: status === 'all' ? 'All' : status,
+                count: countFor(status),
+              }))}
+              onChange={(status) => setQuery({ ...query, status, page: 1 })}
+            />
+            <SearchField
+              value={searchText}
+              onChange={setSearchText}
+              label="Search employees by name or email"
+              placeholder="Search by name or email"
+            />
           </div>
 
           <EmployeeTable
             employees={result.data}
+            status={query.status}
             isSearching={query.search !== ''}
             onView={(employee) => setModal({ type: 'view', employee })}
             onEdit={openForm}
             onDelete={(employee) => setModal({ type: 'delete', employee })}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] px-5 py-4">
-            <p className="text-sm text-[#64748B]" role="status">
-              {pagination.total} {pagination.total === 1 ? 'employee' : 'employees'}
-              {pagination.totalPages > 1 &&
-                `, page ${pagination.currentPage} of ${pagination.totalPages}`}
-            </p>
-            {pagination.totalPages > 1 && (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={!pagination.hasPrevPage}
-                  onClick={() => setQuery({ ...query, page: pagination.currentPage - 1 })}
-                  className={pagerClass}
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  disabled={!pagination.hasNextPage}
-                  onClick={() => setQuery({ ...query, page: pagination.currentPage + 1 })}
-                  className={pagerClass}
-                >
-                  Next
-                </button>
-              </div>
-            )}
-          </div>
+          <Pager
+            summary={`${pagination.total} ${pagination.total === 1 ? 'employee' : 'employees'}`}
+            page={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            onChange={(page) => setQuery({ ...query, page })}
+          />
         </div>
       )}
 
@@ -132,14 +113,14 @@ function EmployeePage() {
         <EmployeeViewModal
           employee={modal.employee}
           onClose={closeModal}
-          onEdit={() => openForm(modal.employee)}
+          onEdit={can(user, 'employees.update') ? () => openForm(modal.employee) : undefined}
         />
       )}
       {modal?.type === 'delete' && (
         <DeleteEmployeeModal
           employee={modal.employee}
           onClose={closeModal}
-          onDeleted={() => handleDeleted(modal.employee)}
+          onDeleted={() => handleSaved(`${modal.employee.name} was deleted.`)}
         />
       )}
     </div>

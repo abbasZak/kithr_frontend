@@ -1,5 +1,7 @@
+import Avatar from '@/components/ui/Avatar.tsx';
+import { buttonClass } from '@/components/ui/styles.ts';
 import type { LeaveRequest } from '../types/leave';
-import { formatDate, formatDateRange, formatDays, getInitials } from '../utils/leaveFormat';
+import { formatDate, formatDateRange, formatDays } from '../utils/leaveFormat';
 import LeaveStatusBadge from './LeaveStatusBadge';
 
 interface LeaveTableProps {
@@ -11,7 +13,7 @@ interface LeaveTableProps {
 function LeaveTable({ requests, isFiltering, onSelect }: LeaveTableProps) {
   if (requests.length === 0) {
     return (
-      <p className="px-5 py-12 text-center text-sm text-[#64748B]" role="status">
+      <p className="px-5 py-12 text-center text-sm text-muted" role="status">
         {isFiltering ? 'No leave requests match your filters.' : 'No leave requests yet.'}
       </p>
     );
@@ -21,7 +23,7 @@ function LeaveTable({ requests, isFiltering, onSelect }: LeaveTableProps) {
     <div className="relative overflow-x-auto">
       <table className="w-full text-left">
         <thead>
-          <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#64748B]">
+          <tr className="border-b border-line text-xs font-semibold text-muted">
             <th className="px-5 py-3">Employee</th>
             <th className="px-5 py-3">Leave</th>
             <th className="px-5 py-3">Dates</th>
@@ -31,7 +33,7 @@ function LeaveTable({ requests, isFiltering, onSelect }: LeaveTableProps) {
           </tr>
         </thead>
 
-        <tbody className="divide-y divide-[#EEF2F6]">
+        <tbody className="divide-y divide-line">
           {requests.map((request) => {
             const isPending = request.status === 'pending';
 
@@ -39,34 +41,29 @@ function LeaveTable({ requests, isFiltering, onSelect }: LeaveTableProps) {
               <tr
                 key={request.id}
                 onClick={() => onSelect(request)}
-                className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+                className="cursor-pointer transition-colors hover:bg-canvas"
               >
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8EDF4] text-xs font-bold text-[#142D4E]"
-                    >
-                      {getInitials(request.employee_name)}
-                    </span>
+                    <Avatar name={request.employee_name} />
                     <div>
-                      <p className="text-sm font-semibold text-[#142D4E]">
+                      <p className="text-sm font-semibold text-ink">
                         {request.employee_name}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#64748B]">
+                      <p className="mt-0.5 text-xs text-muted">
                         {request.department_name ?? 'No department'}
                       </p>
                     </div>
                   </div>
                 </td>
-                <td className="px-5 py-4 text-sm text-[#334155]">{request.leave_type_name}</td>
+                <td className="px-5 py-4 text-sm text-body">{request.leave_type_name}</td>
                 <td className="whitespace-nowrap px-5 py-4">
-                  <p className="text-sm font-semibold text-[#142D4E]">
+                  <p className="text-sm font-semibold text-ink">
                     {formatDateRange(request.start_date, request.end_date)}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#64748B]">{formatDays(request.total_days)}</p>
+                  <p className="mt-0.5 text-xs text-muted">{formatDays(request.total_days)}</p>
                 </td>
-                <td className="whitespace-nowrap px-5 py-4 text-sm text-[#475569]">
+                <td className="whitespace-nowrap px-5 py-4 text-sm text-body">
                   {formatDate(request.created_at)}
                 </td>
                 <td className="px-5 py-4">
@@ -80,11 +77,7 @@ function LeaveTable({ requests, isFiltering, onSelect }: LeaveTableProps) {
                       onSelect(request);
                     }}
                     aria-label={`${isPending ? 'Review' : 'View'} leave request for ${request.employee_name}`}
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                      isPending
-                        ? 'bg-[#142D4E] text-white hover:bg-[#1E416B]'
-                        : 'text-[#142D4E] hover:bg-[#E8EDF4]'
-                    }`}
+                    className={buttonClass(isPending ? 'primary' : 'secondary')}
                   >
                     {isPending ? 'Review' : 'View'}
                   </button>

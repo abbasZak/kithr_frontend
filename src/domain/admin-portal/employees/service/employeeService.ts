@@ -1,18 +1,30 @@
 import axios from 'axios';
 import api from '@/services/api.ts';
-import type { EmployeeInput, EmployeePageResult } from '../types/employee';
+import type {
+  EmployeeInput,
+  EmployeePageResult,
+  EmployeeProfile,
+  StatusFilter,
+} from '../types/employee';
 
 const PAGE_SIZE = 10;
 
 export const getEmployees = async (
   search: string,
+  status: StatusFilter,
   page: number
 ): Promise<EmployeePageResult> => {
   const response = await api.get<EmployeePageResult>('/employees', {
-    params: { search, page, limit: PAGE_SIZE },
+    params: { search, status: status === 'all' ? undefined : status, page, limit: PAGE_SIZE },
   });
 
   return response.data;
+};
+
+export const getEmployee = async (id: number): Promise<EmployeeProfile> => {
+  const response = await api.get<{ data: EmployeeProfile }>(`/employees/${id}`);
+
+  return response.data.data;
 };
 
 export const createEmployee = async ({ departmentId, ...employee }: EmployeeInput) => {

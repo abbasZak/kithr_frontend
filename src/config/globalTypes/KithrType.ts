@@ -6,6 +6,9 @@ export interface User {
   email?: string;
   role: UserRole;
   organization_id?: number;
+  /* Names of the roles the organization admin gave them, and what those allow. */
+  roles?: string[];
+  permissions?: string[];
 }
 
 export interface OnboardingOrganization {

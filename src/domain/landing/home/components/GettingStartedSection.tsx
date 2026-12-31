@@ -19,7 +19,7 @@ const STEPS = [
 const GettingStartedSection = () => (
   <section id="start" className="scroll-mt-16 bg-[#F4F6F9]">
     <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-      <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Set up in three steps</h2>
+      <h2 className="text-3xl font-bold sm:text-5xl">Set up in three steps</h2>
 
       {/* Steps climb like the bars in the logo */}
       <ol className="mt-10 grid gap-5 lg:mt-0 lg:grid-cols-3 lg:items-end">
@@ -28,8 +28,8 @@ const GettingStartedSection = () => (
           return (
             <li key={title} className={`lg:h-80 ${height}`}>
               <div
-                className={`flex h-full flex-col rounded-2xl p-6 text-white sm:p-8 ${
-                  last ? 'bg-[#0A7550]' : 'bg-[#1E2A3F]'
+                className={`scroll-climb flex h-full flex-col rounded-2xl p-6 text-white sm:p-8 ${
+                  last ? 'bg-leaf' : 'bg-ink'
                 }`}
               >
                 <h3 className="text-xl font-extrabold tracking-tight">

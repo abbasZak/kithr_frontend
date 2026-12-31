@@ -1,3 +1,4 @@
+import { buttonClass } from '@/components/ui/styles.ts';
 import { useDeleteEmployee } from '../hooks/useDeleteEmployee';
 import type { Employee } from '../types/employee';
 import Modal from './Modal';
@@ -13,7 +14,7 @@ function DeleteEmployeeModal({ employee, onClose, onDeleted }: DeleteEmployeeMod
 
   return (
     <Modal title={`Delete ${employee.name}?`} onClose={onClose}>
-      <p className="text-sm leading-6 text-[#334155]">
+      <p className="text-sm leading-6 text-body">
         This also deletes their attendance history. If they manage a department, it will be
         left without a manager. You can’t undo this.
       </p>
@@ -22,11 +23,11 @@ function DeleteEmployeeModal({ employee, onClose, onDeleted }: DeleteEmployeeMod
         <p role="alert" className="mt-4 text-sm text-red-700">{deleteError}</p>
       )}
 
-      <div className="mt-6 flex justify-end gap-3 border-t border-[#E2E8F0] pt-5">
+      <div className="mt-6 flex justify-end gap-3 border-t border-line pt-5">
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg border border-[#E2E8F0] px-5 py-2.5 text-sm font-medium text-[#334155] hover:bg-[#F8FAFC]"
+          className={buttonClass('secondary')}
         >
           Cancel
         </button>
@@ -34,7 +35,7 @@ function DeleteEmployeeModal({ employee, onClose, onDeleted }: DeleteEmployeeMod
           type="button"
           onClick={handleDelete}
           disabled={isDeleting}
-          className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className={buttonClass('danger')}
         >
           {isDeleting ? 'Deleting...' : 'Delete employee'}
         </button>

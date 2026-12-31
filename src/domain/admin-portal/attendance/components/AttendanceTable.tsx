@@ -1,4 +1,5 @@
-import { getInitials } from '../../leave/utils/leaveFormat.ts';
+import Avatar from '@/components/ui/Avatar.tsx';
+import { buttonClass } from '@/components/ui/styles.ts';
 import type { Attendance } from '../types/AttendanceType.ts';
 import {
   getArrival,
@@ -22,7 +23,7 @@ interface AttendanceTableProps {
 function AttendanceTable({ records, range, isToday, isFiltering, onView }: AttendanceTableProps) {
   if (records.length === 0) {
     return (
-      <p className="px-5 py-12 text-center text-sm text-[#64748B]" role="status">
+      <p className="px-5 py-12 text-center text-sm text-muted" role="status">
         {isFiltering ? 'No employees match your filters.' : 'No employees yet.'}
       </p>
     );
@@ -38,7 +39,7 @@ function AttendanceTable({ records, range, isToday, isFiltering, onView }: Atten
     <div className="relative overflow-x-auto">
       <table className="w-full text-left">
         <thead>
-          <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#64748B]">
+          <tr className="border-b border-line text-xs font-semibold text-muted">
             <th className="min-w-[220px] px-5 py-3">Employee</th>
             <th className="w-2/5 min-w-[280px] px-5 py-3">
               <span className="sr-only">Workday</span>
@@ -61,7 +62,7 @@ function AttendanceTable({ records, range, isToday, isFiltering, onView }: Atten
           </tr>
         </thead>
 
-        <tbody className="divide-y divide-[#EEF2F6]">
+        <tbody className="divide-y divide-line">
           {records.map((record) => {
             const worked = getWorkedMinutes(record, isToday);
 
@@ -69,19 +70,14 @@ function AttendanceTable({ records, range, isToday, isFiltering, onView }: Atten
               <tr
                 key={record.employee_id}
                 onClick={() => onView(record)}
-                className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+                className="cursor-pointer transition-colors hover:bg-canvas"
               >
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8EDF4] text-xs font-bold text-[#142D4E]"
-                    >
-                      {getInitials(record.employee_name)}
-                    </span>
+                    <Avatar name={record.employee_name} />
                     <div>
-                      <p className="text-sm font-semibold text-[#142D4E]">{record.employee_name}</p>
-                      <p className="mt-0.5 text-xs text-[#64748B]">
+                      <p className="text-sm font-semibold text-ink">{record.employee_name}</p>
+                      <p className="mt-0.5 text-xs text-muted">
                         {record.department_name ?? 'No department'}
                       </p>
                     </div>
@@ -91,14 +87,14 @@ function AttendanceTable({ records, range, isToday, isFiltering, onView }: Atten
                   <WorkdayBar record={record} range={range} isToday={isToday} />
                 </td>
                 <td className="whitespace-nowrap px-5 py-3.5">
-                  <p className="text-sm font-medium tabular-nums text-[#142D4E]">
+                  <p className="text-sm font-medium tabular-nums text-ink">
                     {record.check_in
                       ? `${formatTime(record.check_in)}${record.check_out ? ` – ${formatTime(record.check_out)}` : ''}`
                       : '—'}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#64748B]">{getPresence(record, isToday)}</p>
+                  <p className="mt-0.5 text-xs text-muted">{getPresence(record, isToday)}</p>
                 </td>
-                <td className="whitespace-nowrap px-5 py-3.5 text-sm font-semibold tabular-nums text-[#142D4E]">
+                <td className="whitespace-nowrap px-5 py-3.5 text-sm font-semibold tabular-nums text-ink">
                   {worked === null ? '—' : formatDuration(worked)}
                 </td>
                 <td className="px-5 py-3.5">
@@ -112,7 +108,7 @@ function AttendanceTable({ records, range, isToday, isFiltering, onView }: Atten
                       onView(record);
                     }}
                     aria-label={`View ${record.employee_name} attendance`}
-                    className="rounded-lg px-4 py-2 text-sm font-medium text-[#142D4E] transition hover:bg-[#E8EDF4]"
+                    className={buttonClass('secondary')}
                   >
                     View
                   </button>

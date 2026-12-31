@@ -11,7 +11,7 @@ interface Props {
 
 /* ── Presentation helpers (no app logic) ── */
 
-const inputClass =
+export const inputClass =
   'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[0.95rem] text-[#1E2A3F] ' +
   'placeholder:text-slate-400 outline-none transition ' +
   'hover:border-slate-300 focus:border-[#0F9D6B] focus:ring-4 focus:ring-[#0F9D6B]/15';

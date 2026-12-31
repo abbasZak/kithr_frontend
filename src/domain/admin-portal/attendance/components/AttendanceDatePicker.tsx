@@ -9,8 +9,8 @@ interface AttendanceDatePickerProps {
 }
 
 const arrowClass =
-  'flex h-10 w-10 items-center justify-center text-[#475569] transition hover:bg-[#F1F5F9] ' +
-  'hover:text-[#142D4E] disabled:cursor-not-allowed disabled:opacity-40';
+  'flex h-10 w-10 items-center justify-center text-body transition hover:bg-mist ' +
+  'hover:text-ink disabled:cursor-not-allowed disabled:opacity-40';
 
 function AttendanceDatePicker({
   date,
@@ -27,12 +27,12 @@ function AttendanceDatePicker({
         <button
           type="button"
           onClick={() => onChange(today)}
-          className="text-sm font-semibold text-[#0B7A53] hover:underline"
+          className="text-sm font-semibold text-leaf hover:underline"
         >
           Today
         </button>
       )}
-      <div className="flex items-center overflow-hidden rounded-lg border border-[#CBD5E1] bg-white">
+      <div className="flex items-center overflow-hidden rounded-lg border border-line bg-white">
         <button type="button" onClick={onPrevious} aria-label="Previous day" className={arrowClass}>
           <ChevronLeft size={18} />
         </button>
@@ -42,7 +42,7 @@ function AttendanceDatePicker({
           max={today}
           onChange={(event) => onChange(event.target.value)}
           aria-label="Attendance date"
-          className="h-10 border-x border-[#E2E8F0] px-3 text-sm font-medium text-[#142D4E] outline-none focus:bg-[#F0FDFA]"
+          className="h-10 border-x border-line px-3 text-sm font-medium text-ink outline-none focus:bg-mint/10"
         />
         <button
           type="button"

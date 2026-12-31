@@ -1,98 +1,81 @@
 import { Link } from 'react-router-dom';
-import kithHrLogo from '@/assets/KithHrLogo.jpeg';
 import { Field, PasswordInput } from '../RegistrationPage/UserStep.tsx';
+import { getDetailsSteps } from './components/getDetailsSteps.tsx';
+import OnboardingShell from './components/OnboardingShell.tsx';
+import StepForm, { type OnboardingStep } from './components/StepForm.tsx';
 import { useAcceptInvite } from './hooks/useAcceptInvite.ts';
+
+const STEP_COUNT = 4;
 
 const AcceptInvitePage = () => {
   const {
     token,
+    invite,
+    inviteError,
     password,
     setPassword,
     confirmPassword,
     setConfirmPassword,
-    error,
-    isSubmitting,
-    handleSubmit,
-  } = useAcceptInvite();
+    form,
+  } = useAcceptInvite(STEP_COUNT);
+
+  const steps: OnboardingStep[] = [
+    ...getDetailsSteps({ details: form.details, onChange: form.updateDetails }),
+    {
+      label: 'Password',
+      note: 'You’ll use this with your email to sign in.',
+      content: (
+        <>
+          <Field id="invite-password" label="Password" hint="At least 6 characters.">
+            <PasswordInput
+              id="invite-password"
+              value={password}
+              onChange={setPassword}
+              placeholder="Create a password"
+            />
+          </Field>
+          <Field id="invite-confirm-password" label="Confirm password">
+            <PasswordInput
+              id="invite-confirm-password"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              placeholder="Repeat your password"
+            />
+          </Field>
+        </>
+      ),
+    },
+  ];
+
+  let title = 'Checking your invitation…';
+  let intro = 'This only takes a moment.';
+
+  if (!token) {
+    title = 'This link is incomplete';
+    intro = 'Open the full link from your invitation email, or ask your administrator for a new one.';
+  } else if (inviteError) {
+    title = 'We can’t open this invitation';
+    intro = `${inviteError.replace(/\.$/, '')}. If it keeps happening, ask your administrator for a new link.`;
+  } else if (invite) {
+    title = `Welcome, ${invite.name}`;
+    intro = `Set up your ${invite.organizationName} account. It takes about three minutes.`;
+  }
 
   return (
-    <main
-      className="flex min-h-screen flex-col items-center justify-center bg-white px-6 py-10 text-[#1E2A3F]"
-      style={{
-        fontFamily:
-          "'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
-      }}
-    >
-      <img
-        src={kithHrLogo}
-        alt="KithHR"
-        className="h-32 w-32 object-contain mix-blend-multiply"
-      />
-
-      <div className="w-full max-w-[28rem]">
-        <h1 className="text-[1.9rem] font-extrabold leading-tight tracking-tight">
-          {token ? 'Set up your account' : 'This link is incomplete'}
-        </h1>
-        <p className="mt-2 text-[0.95rem] leading-6 text-slate-500">
-          {token
-            ? 'Choose a password to accept your invitation.'
-            : 'Open the full link from your invitation email, or ask your administrator for a new one.'}
-        </p>
-
-        {token && (
-          <form
-            className="mt-8 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(30,42,63,0.04),0_8px_24px_-12px_rgba(30,42,63,0.12)] sm:p-8"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void handleSubmit();
-            }}
-          >
-            <Field id="invite-password" label="Password" hint="At least 6 characters.">
-              <PasswordInput
-                id="invite-password"
-                value={password}
-                onChange={setPassword}
-                placeholder="Create a password"
-              />
-            </Field>
-
-            <Field id="invite-confirm-password" label="Confirm password">
-              <PasswordInput
-                id="invite-confirm-password"
-                value={confirmPassword}
-                onChange={setConfirmPassword}
-                placeholder="Repeat your password"
-              />
-            </Field>
-
-            {error && (
-              <p role="alert" className="text-sm font-medium text-red-600">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              aria-busy={isSubmitting}
-              className="w-full rounded-xl bg-[#0F9D6B] px-5 py-3.5 text-[0.95rem] font-semibold text-white transition hover:bg-[#0B8A5C] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0F9D6B]/30 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting ? 'Setting up…' : 'Accept invitation'}
-            </button>
-          </form>
-        )}
-
-        <p className="mt-6 text-center text-sm text-slate-500">
+    <OnboardingShell
+      title={title}
+      intro={intro}
+      footer={
+        <>
           Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-[#0F9D6B] underline-offset-4 hover:underline"
-          >
+          <Link to="/login" className="font-semibold text-[#0F9D6B] underline-offset-4 hover:underline">
             Sign in
           </Link>
-        </p>
-      </div>
-    </main>
+        </>
+      }
+    >
+      {invite && <StepForm steps={steps} {...form} />}
+    </OnboardingShell>
   );
 };
 

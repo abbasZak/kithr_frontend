@@ -23,7 +23,7 @@ interface AttendancePanelProps {
 function PanelTime({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
-      <p className="text-xs text-slate-300">{label}</p>
+      <p className="text-xs text-emerald-100">{label}</p>
       <p className="mt-1 whitespace-nowrap text-3xl font-bold leading-tight tabular-nums text-white">
         {value ? formatTime(value) : '—'}
       </p>
@@ -66,7 +66,7 @@ function AttendancePanel({ record, date, range, isToday, onClose }: AttendancePa
     >
       <section>
         <div className="flex items-center justify-between gap-4">
-          <h3 className="font-semibold text-[#142D4E]">
+          <h3 className="font-semibold text-ink">
             {parseDate(date).toLocaleDateString('en-US', {
               weekday: 'long',
               month: 'long',
@@ -79,18 +79,18 @@ function AttendancePanel({ record, date, range, isToday, onClose }: AttendancePa
 
         <div className="mt-5">
           <WorkdayBar record={record} range={range} isToday={isToday} />
-          <div className="mt-1 flex justify-between text-xs tabular-nums text-[#64748B]">
+          <div className="mt-1 flex justify-between text-xs tabular-nums text-muted">
             <span>{formatHour(range.start)}</span>
             <span>{formatHour(range.end)}</span>
           </div>
         </div>
       </section>
 
-      <dl className="divide-y divide-[#EEF2F6] border-y border-[#EEF2F6]">
+      <dl className="divide-y divide-line border-y border-line">
         {details.map(({ label, value }) => (
           <div key={label} className="flex items-center justify-between gap-4 py-3.5 text-sm">
-            <dt className="text-[#64748B]">{label}</dt>
-            <dd className="font-semibold tabular-nums text-[#142D4E]">{value}</dd>
+            <dt className="text-muted">{label}</dt>
+            <dd className="font-semibold tabular-nums text-ink">{value}</dd>
           </div>
         ))}
       </dl>

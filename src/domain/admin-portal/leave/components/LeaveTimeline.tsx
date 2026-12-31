@@ -41,23 +41,23 @@ function LeaveTimeline({ requests, onSelect }: LeaveTimelineProps) {
   return (
     <section
       aria-labelledby="leave-timeline-title"
-      className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white"
+      className="panel overflow-hidden"
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 px-5 pb-4 pt-5">
         <div>
-          <h2 id="leave-timeline-title" className="text-lg font-bold text-[#142D4E]">
+          <h2 id="leave-timeline-title" className="text-lg font-bold text-ink">
             {awayToday === 0
               ? 'Everyone is in today'
               : `${awayToday} ${awayToday === 1 ? 'person is' : 'people are'} away today`}
           </h2>
-          <p className="mt-0.5 text-sm text-[#64748B]">
+          <p className="mt-0.5 text-sm text-muted">
             Leave from {formatDateRange(today, lastDay)}
           </p>
         </div>
 
-        <div className="flex gap-4 text-xs text-[#475569]">
+        <div className="flex gap-4 text-xs text-body">
           <span className="flex items-center gap-2">
-            <span className="h-3 w-5 rounded bg-[#0B7A53]" /> Approved
+            <span className="h-3 w-5 rounded bg-leaf" /> Approved
           </span>
           <span className="flex items-center gap-2">
             <span className="h-3 w-5 rounded ring-1 ring-inset ring-amber-400" style={pendingPattern} />
@@ -66,7 +66,7 @@ function LeaveTimeline({ requests, onSelect }: LeaveTimelineProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto border-t border-[#E2E8F0]">
+      <div className="overflow-x-auto border-t border-line">
         <div className="min-w-[820px]">
           <div className="flex">
             <div className="w-44 shrink-0" />
@@ -75,13 +75,13 @@ function LeaveTimeline({ requests, onSelect }: LeaveTimelineProps) {
                 <div
                   key={day}
                   className={`py-2 text-center text-[11px] leading-tight ${
-                    isWeekend(day) ? 'bg-[#F6F8FB] text-[#64748B]' : 'text-[#475569]'
+                    isWeekend(day) ? 'bg-canvas text-muted' : 'text-body'
                   }`}
                 >
                   {parseDate(day).toLocaleDateString('en-US', { weekday: 'narrow' })}
                   <span
                     className={`mx-auto mt-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
-                      day === today ? 'bg-[#142D4E] text-white' : ''
+                      day === today ? 'bg-ink text-white' : ''
                     }`}
                   >
                     {parseDate(day).getDate()}
@@ -97,8 +97,8 @@ function LeaveTimeline({ requests, onSelect }: LeaveTimelineProps) {
             const isPending = request.status === 'pending';
 
             return (
-              <div key={request.id} className="flex border-t border-[#EEF2F6]">
-                <p className="w-44 shrink-0 truncate px-5 py-3 text-sm font-medium text-[#142D4E]">
+              <div key={request.id} className="flex border-t border-line">
+                <p className="w-44 shrink-0 truncate px-5 py-3 text-sm font-medium text-ink">
                   {request.employee_name}
                 </p>
                 <div className="grid flex-1" style={columns}>
@@ -106,7 +106,7 @@ function LeaveTimeline({ requests, onSelect }: LeaveTimelineProps) {
                     <div
                       key={day}
                       style={{ gridColumn: index + 1, gridRow: 1 }}
-                      className={isWeekend(day) ? 'bg-[#F6F8FB]' : ''}
+                      className={isWeekend(day) ? 'bg-canvas' : ''}
                     />
                   ))}
                   <button
@@ -119,10 +119,10 @@ function LeaveTimeline({ requests, onSelect }: LeaveTimelineProps) {
                       gridRow: 1,
                       ...(isPending ? pendingPattern : {}),
                     }}
-                    className={`mx-0.5 my-2 min-w-0 truncate rounded-md px-2 text-left text-xs font-semibold transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#142D4E] ${
+                    className={`mx-0.5 my-2 min-w-0 truncate rounded-md px-2 text-left text-xs font-semibold transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf ${
                       isPending
                         ? 'text-amber-900 ring-1 ring-inset ring-amber-400'
-                        : 'bg-[#0B7A53] text-white'
+                        : 'bg-leaf text-white'
                     }`}
                   >
                     {request.leave_type_name}
@@ -135,12 +135,12 @@ function LeaveTimeline({ requests, onSelect }: LeaveTimelineProps) {
       </div>
 
       {rows.length === 0 && (
-        <p className="border-t border-[#EEF2F6] px-5 py-6 text-sm text-[#64748B]">
+        <p className="border-t border-line px-5 py-6 text-sm text-muted">
           No leave is booked for the next three weeks.
         </p>
       )}
       {upcoming.length > MAX_ROWS && (
-        <p className="border-t border-[#EEF2F6] px-5 py-3 text-xs text-[#64748B]">
+        <p className="border-t border-line px-5 py-3 text-xs text-muted">
           {upcoming.length - MAX_ROWS} more in the list below
         </p>
       )}

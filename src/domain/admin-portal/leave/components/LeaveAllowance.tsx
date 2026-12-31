@@ -20,25 +20,25 @@ function LeaveAllowance({ request, allowance }: LeaveAllowanceProps) {
   return (
     <section>
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-sm font-semibold text-[#142D4E]">
+        <h3 className="text-sm font-semibold text-ink">
           {request.leave_type_name} in {year}
         </h3>
-        <p className={`text-sm font-semibold ${isOver ? 'text-red-700' : 'text-[#0B7A53]'}`}>
+        <p className={`text-sm font-semibold ${isOver ? 'text-red-700' : 'text-leaf'}`}>
           {isOver ? `${formatDays(-left)} over` : `${formatDays(left)} left`}
         </p>
       </div>
 
-      <div aria-hidden="true" className="mt-3 flex h-3 overflow-hidden rounded-full bg-[#E8EDF4]">
-        <div className="bg-[#142D4E]" style={{ width: `${(used / scale) * 100}%` }} />
+      <div aria-hidden="true" className="mt-3 flex h-3 overflow-hidden rounded-full bg-mist">
+        <div className="bg-pine" style={{ width: `${(used / scale) * 100}%` }} />
         {counts && (
           <div
-            className={isOver ? 'bg-red-500' : 'bg-[#2FB886]'}
+            className={isOver ? 'bg-red-500' : 'bg-mint'}
             style={{ width: `${(request.total_days / scale) * 100}%` }}
           />
         )}
       </div>
 
-      <p className="mt-2 text-sm text-[#64748B]">
+      <p className="mt-2 text-sm text-muted">
         {formatDays(used)} already approved
         {counts && `, ${request.total_days} in this request`}, {allowed} allowed.
       </p>

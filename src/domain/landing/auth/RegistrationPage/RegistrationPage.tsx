@@ -42,7 +42,7 @@ function RegistrationPage() {
       }}
     >
       {/* ───────── Brand panel ───────── */}
-      <aside className="relative hidden overflow-hidden bg-[#141D2E] text-white lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-14">
+      <aside className="relative hidden overflow-hidden bg-ink text-white lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-14">
         <div className="relative z-10 max-w-md">
           <p className="text-xl font-extrabold tracking-tight">
             Kith<span className="font-medium text-white/70">HR</span>

@@ -11,8 +11,8 @@ const PrimaryCta = ({ compact = false }: { compact?: boolean }) => {
     <Link
       to={signedIn ? portal : '/registration'}
       className={
-        'inline-flex min-h-11 items-center justify-center rounded-xl bg-[#2FD39A] font-bold text-[#141D2E] ' +
-        'transition-colors hover:bg-[#5BE3B4] focus-visible:outline-2 focus-visible:outline-offset-4 ' +
+        'inline-flex min-h-11 items-center justify-center rounded-xl bg-mint font-bold text-ink ' +
+        'transition hover:bg-[#5BE3B4] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 ' +
         `focus-visible:outline-white ${compact ? 'px-4 text-sm' : 'px-6 py-3.5 text-base'}`
       }
     >

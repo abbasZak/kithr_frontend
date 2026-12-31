@@ -8,10 +8,13 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  ChevronRight,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
+import { canOpenPage, getRoleLabel } from '@/config/access.ts';
+import useAuth from '@/hooks/useAuth.ts';
 import { useSidebar } from '../hooks/useSidebar.ts';
+import AccountMenu from './AccountMenu.tsx';
 
 /*
   ─────────────────────────────────────────────
@@ -27,12 +30,12 @@ interface NavItem {
   end?: boolean;
 }
 
-interface NavGroup {
-  title: string;
+export interface NavGroup {
+  title?: string;
   items: NavItem[];
 }
 
-const navGroups: NavGroup[] = [
+const adminNavGroups: NavGroup[] = [
   {
     title: 'Overview',
     items: [
@@ -56,6 +59,7 @@ const navGroups: NavGroup[] = [
   {
     title: 'Workspace',
     items: [
+      { label: 'Roles and access', to: '/admin/roles', icon: ShieldCheck },
       { label: 'Reports', to: '/admin/reports', icon: BarChart3 },
       { label: 'Settings', to: '/admin/settings', icon: Settings },
     ],
@@ -76,21 +80,34 @@ function LogoMark({ className = 'h-7 w-7' }: { className?: string }) {
     >
       <rect x="0" y="15" width="7" height="13" rx="2.2" fill="#C9D3E3" fillOpacity="0.5" />
       <rect x="10.5" y="8" width="7" height="20" rx="2.2" fill="#C9D3E3" fillOpacity="0.85" />
-      <rect x="21" y="0" width="7" height="28" rx="2.2" fill="#0F9D6B" />
+      <rect x="21" y="0" width="7" height="28" rx="2.2" fill="#2FD39A" />
     </svg>
   );
 }
 
-function Sidebar() {
+interface SidebarProps {
+  navGroups?: NavGroup[];
+  roleLabel?: string;
+}
+
+function Sidebar({ navGroups, roleLabel: viewLabel }: SidebarProps) {
   const { handleSignOut } = useSidebar();
+  const { user } = useAuth();
+  const roleLabel = viewLabel ?? getRoleLabel(user);
+  const name = user?.name || roleLabel;
+  const visibleGroups =
+    navGroups ??
+    adminNavGroups
+      .map((group) => ({ ...group, items: group.items.filter(({ to }) => canOpenPage(user, to)) }))
+      .filter((group) => group.items.length > 0);
 
   return (
     <aside
       aria-label="Primary"
-      className="sticky top-0 flex h-screen w-[72px] shrink-0 self-start flex-col bg-[#141D2E] text-slate-300 lg:w-64"
+      className="relative z-40 flex w-[72px] shrink-0 flex-col text-slate-300 lg:w-64"
     >
       {/* Brand Header */}
-      <div className="flex h-[72px] items-center justify-center gap-3 border-b border-white/[0.06] px-4 lg:justify-start lg:px-6">
+      <div className="flex h-[72px] items-center justify-center gap-3 px-4 lg:justify-start lg:px-6">
         <LogoMark className="h-8 w-8 shrink-0" />
         <div className="hidden min-w-0 lg:block">
           <p className="text-[1.15rem] font-extrabold leading-tight tracking-tight text-white">
@@ -103,18 +120,17 @@ function Sidebar() {
       </div>
 
       {/* Navigation */}
-      {/* Navigation */}
-<nav className="sidebar-scroll flex-1 overflow-y-auto px-3 py-4 lg:px-4">
-  {navGroups.map((group, index) => (
-    <div key={group.title} className={index === 0 ? '' : 'mt-5'}>
-            <p className="mb-2 hidden px-3 text-[10px] font-bold uppercase tracking-[1.4px] text-slate-500 lg:block">
-              {group.title}
-            </p>
+      <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 py-3">
+        {visibleGroups.map((group, index) => (
+          <div key={group.title ?? index} className={index === 0 ? '' : 'mt-6'}>
+            {group.title && (
+              <p className="mb-1.5 hidden px-3 text-xs font-medium text-slate-400 lg:block">
+                {group.title}
+              </p>
+            )}
 
             {/* Divider stands in for group label on collapsed icon rail */}
-            {index !== 0 && (
-              <div className="mx-3 mb-3 h-px bg-white/[0.06] lg:hidden" />
-            )}
+            {index !== 0 && <div className="mx-3 mb-3 h-px bg-white/10 lg:hidden" />}
 
             <ul className="space-y-1">
               {group.items.map(({ label, to, icon: Icon, end }) => (
@@ -124,47 +140,15 @@ function Sidebar() {
                     end={end}
                     title={label}
                     className={({ isActive }) =>
-                      `group relative flex items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D6B]/60 lg:justify-start ${
+                      `group flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-mint lg:justify-start ${
                         isActive
-                          ? 'bg-white/[0.08] text-white shadow-sm'
-                          : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                          ? 'bg-mint font-semibold text-ink'
+                          : 'text-slate-300 hover:bg-white/[0.07] hover:text-white'
                       }`
                     }
                   >
-                    {({ isActive }) => (
-                      <>
-                        {/* Active left-edge emerald bar */}
-                        <span
-                          aria-hidden="true"
-                          className={`absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[#0F9D6B] transition-opacity lg:-left-4 ${
-                            isActive ? 'opacity-100' : 'opacity-0'
-                          }`}
-                        />
-
-                        <Icon
-                          size={19}
-                          strokeWidth={isActive ? 2.2 : 1.9}
-                          className={`shrink-0 transition-colors ${
-                            isActive
-                              ? 'text-[#2FD39A]'
-                              : 'text-slate-500 group-hover:text-slate-300'
-                          }`}
-                        />
-
-                        <span className="sr-only flex-1 lg:not-sr-only">
-                          {label}
-                        </span>
-
-                        <ChevronRight
-                          size={15}
-                          className={`hidden shrink-0 transition-all lg:block ${
-                            isActive
-                              ? 'translate-x-0 text-[#2FD39A] opacity-90'
-                              : '-translate-x-1 text-slate-500 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
-                          }`}
-                        />
-                      </>
-                    )}
+                    <Icon size={19} aria-hidden="true" className="shrink-0" />
+                    <span className="sr-only lg:not-sr-only">{label}</span>
                   </NavLink>
                 </li>
               ))}
@@ -174,30 +158,16 @@ function Sidebar() {
       </nav>
 
       {/* Account & Sign Out */}
-      <div className="border-t border-white/[0.06] p-3 lg:p-4">
-        <div className="flex items-center justify-center gap-3 rounded-xl p-2 lg:justify-start lg:bg-white/[0.04]">
-          <span
-            aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0F9D6B] text-sm font-bold text-white"
-          >
-            A
-          </span>
-
-          <div className="hidden min-w-0 flex-1 lg:block">
-            <p className="truncate text-sm font-semibold text-white">
-              Admin User
-            </p>
-            <p className="truncate text-xs text-slate-400">
-              Organization admin
-            </p>
-          </div>
+      <div className="p-3">
+        <div className="flex items-center justify-center gap-1 rounded-xl lg:justify-start lg:bg-white/[0.04] lg:pr-2">
+          <AccountMenu name={name} roleLabel={roleLabel} />
 
           <button
             type="button"
             onClick={handleSignOut}
             title="Sign out"
             aria-label="Sign out"
-            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D6B]/60 lg:flex"
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint lg:flex"
           >
             <LogOut size={17} />
           </button>
@@ -209,14 +179,10 @@ function Sidebar() {
           onClick={handleSignOut}
           title="Sign out"
           aria-label="Sign out"
-          className="mx-auto mt-2 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D6B]/60 lg:hidden"
+          className="mx-auto mt-2 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint lg:hidden"
         >
           <LogOut size={17} />
         </button>
-
-        <p className="mt-4 hidden text-center text-[10px] text-slate-500 lg:block">
-          KithHR Management System
-        </p>
       </div>
     </aside>
   );

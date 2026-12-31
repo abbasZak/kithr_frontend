@@ -6,7 +6,8 @@ import type { LeaveRequest, LeaveStatus } from '../types/leave';
 
 export type StatusFilter = LeaveStatus | 'all';
 
-export function useLeaveRequests() {
+/* Pass false for people whose role doesn't include leave requests. */
+export function useLeaveRequests(canView: boolean) {
   const [requests, setRequests] = useState<LeaveRequest[] | null>(null);
   const [loadError, setLoadError] = useState('');
   // Changing this number triggers a reload
@@ -16,6 +17,7 @@ export function useLeaveRequests() {
   const [selectedRequest, setSelectedRequest] = useState<LeaveRequest | null>(null);
 
   useEffect(() => {
+    if (!canView) return;
     let active = true;
 
     getLeaveRequests()
@@ -33,7 +35,7 @@ export function useLeaveRequests() {
     return () => {
       active = false;
     };
-  }, [reloadCount]);
+  }, [canView, reloadCount]);
 
   const counts = useMemo(() => {
     const totals: Record<StatusFilter, number> = {
@@ -93,3 +95,4 @@ export function useLeaveRequests() {
     handleReviewed,
   };
 }
+  

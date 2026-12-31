@@ -1,3 +1,4 @@
+import PageHeader from '@/components/ui/PageHeader.tsx';
 import LoadError from '../../leave/components/LoadError';
 import { parseDate } from '../../leave/utils/leaveFormat.ts';
 import AttendanceDatePicker from '../components/AttendanceDatePicker';
@@ -35,19 +36,15 @@ function AttendancePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-bold text-[#142D4E]">Attendance</h1>
-          <p className="mt-1 text-sm text-[#64748B]">
-            {parseDate(date).toLocaleDateString('en-US', {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric',
-              year: 'numeric',
-            })}
-          </p>
-        </div>
-
+      <PageHeader
+        title="Attendance"
+        description={parseDate(date).toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        })}
+      >
         <AttendanceDatePicker
           date={date}
           today={today}
@@ -55,19 +52,19 @@ function AttendancePage() {
           onPrevious={showPreviousDay}
           onNext={showNextDay}
         />
-      </div>
+      </PageHeader>
 
       {loadError && <LoadError message={loadError} onRetry={reload} />}
 
       {!records && !loadError && (
-        <p className="text-sm text-[#64748B]" role="status">Loading attendance...</p>
+        <p className="text-sm text-muted" role="status">Loading attendance...</p>
       )}
 
       {records && (
         <>
           <AttendanceSummary counts={counts} isToday={isToday} />
 
-          <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="panel overflow-hidden">
             <AttendanceToolbar
               counts={counts}
               arrival={arrival}
